@@ -67,8 +67,10 @@
   border: 1px solid #111;
 }
 /* Range inputs can retain :focus-visible after pointer interaction in some
-   browsers. The controller tracks keyboard input explicitly to avoid a ring. */
-.lg-range[data-lg-range]:has(input:focus-visible) > .lg-range-thumb {
+   browsers. The controller tracks keyboard input explicitly to avoid a ring.
+   The suppression excludes the keyboard state: it used to outrank the cue below
+   (:has() adds a type selector), leaving keyboard users with no indicator. */
+.lg-range[data-lg-range]:not([data-lg-range-keyboard]):has(input:focus-visible) > .lg-range-thumb {
   outline: none;
 }
 .lg-range[data-lg-range][data-lg-range-keyboard] > .lg-range-thumb {

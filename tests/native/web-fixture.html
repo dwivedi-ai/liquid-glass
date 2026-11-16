@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>createSurfaces fixture matched to the native reference app</title>
+<link rel="stylesheet" href="../../lib/surface.css"><link rel="stylesheet" href="../../lib/morph.css">
+<style>
+/* Mirrors tests/native/LiquidGlassReferenceApp.swift: same scenes, specimens,
+   base geometry (CSS px = points), 40% vertical placement and fit factor.
+   ?scene=white|gray|black|denseText|split  ?specimen=toolbar|capsule|customMenu
+   ?appearance=light|dark  ?tint=1  ?renderer=css                                */
+html, body { margin:0; height:100%; overflow:hidden; }
+body { font:17px/1.2 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif; }
+#scene { position:fixed; inset:0; overflow:hidden; }
+#scene[data-scene='white'] { background:#fff; }
+#scene[data-scene='gray'] { background:rgb(127.5 127.5 127.5); }
+#scene[data-scene='black'] { background:#000; }
+#scene[data-scene='split'] { background:linear-gradient(90deg,#fff 50%,#000 50%); }
+#scene[data-scene='denseText'] { background:#fff; }
+#dense { margin:0; padding:8px; font:12px/calc(1.2em + 2px) ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color:#000; white-space:pre-wrap; }
+#specimen { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); display:grid; place-items:center; }
+.toolbar { display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; border-radius:999px; font-weight:500; }
+.toolbar span { display:inline-flex; align-items:center; min-height:44px; }
+.capsule { display:grid; place-items:center; border-radius:999px; font-weight:600; border:0; font-size:inherit; font-family:inherit; cursor:pointer; }
+.liquid-morph-menu { padding:16px 0; gap:0; }
+.liquid-morph-menu [role='menuitem'] { border-radius:0; padding:0 20px; opacity:1; }
+[data-tint] { --surface-fill: 255 149 0; }
+</style></head>
+<body><div id="scene"><pre id="dense" hidden></pre></div><div id="specimen"></div>
+<script type="module">
+import { createSurfaces } from '../../lib/surface.js';
+import { createMorphMenu } from '../../lib/morph.js';
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'white', specimen = q.get('specimen') || 'toolbar', appearance = q.get('appearance') || 'light';
+document.querySelector('#scene').dataset.scene = scene;
+if (scene === 'denseText') { const dense = document.querySelector('#dense'); dense.hidden = false;
+  dense.textContent = Array(100).fill('0123456789 Glass bends light. Readable controls float above dense content. ABCDEFGHIJKLMNOPQRSTUVWXYZ').join('\n'); }
+const fit = Math.min(1, (innerWidth - 32) / 520), px = value => `${value * fit}px`;
+const host = document.querySelector('#specimen');
+host.style.fontSize = px(17);
+const attrs = `data-surface="control" data-surface-appearance="${appearance}"${q.get('tint') ? ' data-tint' : ''}`;
+if (specimen === 'toolbar') host.innerHTML = `<div class="toolbar" ${attrs} style="width:${px(520)};height:${px(60)};padding:0 ${px(24)}"><span>Back</span><span>Search</span><span>Share</span><span>More</span></div>`;
+else if (specimen === 'capsule') host.innerHTML = `<button class="capsule" ${attrs} style="width:${px(160)};height:${px(52)}">Liquid Glass</button>`;
+else host.innerHTML = `<div class="liquid-morph" style="--morph-menu-min:${px(280)}"><div class="liquid-morph-shell" ${attrs} style="--morph-rest-radius:${px(26)}">
+  <button class="liquid-morph-trigger" type="button" style="width:${px(160)};height:${px(52)};min-height:0;padding:0;font-weight:600">Custom menu</button>
+  <div class="liquid-morph-menu" aria-label="Custom menu" style="--morph-radius:${px(28)};width:${px(280)};max-width:none">${['Duplicate', 'Share', 'Delete'].map(title => `<button role="menuitem" type="button" style="min-height:${px(48)};height:${px(48)}">${title}</button>`).join('')}</div></div></div>`;
+const surfaces = createSurfaces({ renderer: q.get('renderer') || 'auto' });
+const menu = specimen === 'customMenu' ? createMorphMenu(surfaces, host.querySelector('.liquid-morph'), { openMaterial: {} }) : null;
+const element = host.querySelector('[data-surface]');
+/** Sidecar, in the spirit of the native fixture's JSON export. */
+window.fixture = { surfaces, menu, element, describe() {
+  const rect = element.getBoundingClientRect(), handle = surfaces.mount(element);
+  return { scene, specimen, appearance, tint: !!q.get('tint'), fit, renderer: surfaces.renderer,
+    viewportCssPx: [innerWidth, innerHeight], devicePixelRatio,
+    specimenRectCssPx: [rect.x, rect.y, rect.width, rect.height].map(v => +v.toFixed(3)),
+    geometry: handle.geometry, material: handle.material, menuState: menu?.state ?? null,
+    fontResolved: getComputedStyle(element).fontFamily, userAgent: navigator.userAgent,
+    colorSpaceNote: 'Captured from an sRGB-forced headless Chrome; scene gray is encoded sRGB 0.5, not luminance 0.5.' };
+} };
+</script></body></html>

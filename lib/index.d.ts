@@ -1,4 +1,11 @@
-/** Public TypeScript contract. No framework or runtime dependencies. */
+/**
+ * Root entry. For compatibility it still exposes the original `createGlass`
+ * renderer (also available, unchanged, as `@ankit/liquid-glass/legacy`).
+ * New work should use `createSurfaces`, the renderer the studies use; it is
+ * re-exported here and lives at `@ankit/liquid-glass/surface`. The two
+ * renderers do not share stylesheets or handles. See docs/guide/migration.md.
+ */
+export * from './surface.js';
 export type GlassVariant = 'regular' | 'clear';
 export type GlassAppearance = 'light' | 'dark';
 export interface BackdropSample {

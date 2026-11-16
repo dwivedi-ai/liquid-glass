@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {PNG} from 'pngjs';
 const origin=process.env.SITE_URL||'http://localhost:4340';
+const QA=process.env.QA_DIR||'/tmp/liquid-studies-qa';
 const tabs=await(await fetch(`http://localhost:${process.env.CDP_PORT||9224}/json/list`)).json();
 const ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
 await new Promise(r=>ws.addEventListener('open',r,{once:true}));
@@ -14,13 +15,13 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const check=async(expression,label)=>{assert.ok(await evaluate(expression),label);console.log(`✓ ${label}`);passed++;};
 const click=async selector=>{await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({behavior:'instant',block:'center'})`);await pause(80);const p=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...p});await call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...p});await pause(100);};
 const key=async key=>{await call('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:{ArrowRight:39,Escape:27,Enter:13}[key],...(key==='Enter'?{text:'\r'}:{})});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code:key});await pause(50);};
-const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const data=Buffer.from(s.data,'base64');await writeFile(`/tmp/liquid-studies-qa/${name}.png`,data);return PNG.sync.read(data);};
+const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const data=Buffer.from(s.data,'base64');await writeFile(`${QA}/studies-${name}.png`,data);return PNG.sync.read(data);};
 const navigate=async path=>{await call('Page.navigate',{url:origin+path});await pause(1100);};
 try{
- await mkdir('/tmp/liquid-studies-qa',{recursive:true});await call('Runtime.enable');await call('Page.enable');
+ await mkdir(QA,{recursive:true});await call('Runtime.enable');await call('Page.enable');
  await call('Emulation.setEmulatedMedia',{features:[]});
  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
- await navigate('/');
+ await navigate('/site/');
  await check('!!window.liquidStudies && liquidStudies.surfaces.renderer==="refractive"','shared enhanced renderer initializes');
  await check('document.querySelectorAll(".study").length===9 && document.querySelectorAll("h1").length===1','nine studies and one semantic page heading');
  await check('document.documentElement.scrollWidth<=innerWidth','desktop has no horizontal overflow');
@@ -43,6 +44,8 @@ try{
  await check('sendFilterBefore===sendLens.style.getPropertyValue("--surface-filter")','keyboard interaction preserves the geometry cache on refresh');
  await evaluate(`document.querySelector('#blue-message').dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));`);
  await check('!document.querySelector("#blue-form").hasAttribute("data-surface-pressed")','typing spaces never triggers button feedback');
+ // The release spring (480 ms) must be at rest before the preference changes.
+ await pause(520);
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await evaluate(`sendLens.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));`);
  await check('getComputedStyle(sendLens).transform==="none" && getComputedStyle(sendLens).scale==="1"','reduced motion keeps press light without elastic scaling');
@@ -121,12 +124,12 @@ try{
  await check('document.querySelector("#route-duration").textContent==="6 min" && document.querySelector("#route-path").getAttribute("d").includes("475")','travel mode updates both route geometry and estimate');
  await click('#route-start');await check('document.querySelector(".map-stage").classList.contains("navigating") && document.querySelector("#route-start-label").textContent==="End preview"','route preview starts and provides a stop action');
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
- await navigate('/');
+ await navigate('/site/');
  for(const[name,selector]of[['music','.music-stage'],['command','.command-stage'],['controls','.controls-stage'],['notices','.notifications-stage'],['green','.green-stage'],['composer','.blue-stage'],['photo','.photo-stage'],['timer','.timer-stage'],['map','.map-stage']]){await evaluate(`document.querySelector('${selector}').scrollIntoView({behavior:'instant',block:'center'})`);await pause(250);await shot(`mobile-${name}`);}
  await check('document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll(".liquid-player,.liquid-command,.liquid-notice")].every(e=>e.scrollWidth<=e.clientWidth+1)','mobile page and component contents fit without overflow');
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'},{name:'prefers-reduced-motion',value:'reduce'}]});
  await check('getComputedStyle(document.querySelector(".surface-base")).backdropFilter==="none" && getComputedStyle(document.querySelector(".surface-touch")).transitionDuration==="0s"','reduced transparency and motion remove filtering and animation');
- await call('Emulation.setEmulatedMedia',{features:[]});await navigate('/?renderer=css');
+ await call('Emulation.setEmulatedMedia',{features:[]});await navigate('/site/?renderer=css');
  await check('liquidStudies.surfaces.renderer==="css" && document.querySelectorAll(".surface-definitions feDisplacementMap").length===0','CSS fallback works without SVG displacement');
  await call('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});
  await navigate('/tests/fixtures/surface.html');

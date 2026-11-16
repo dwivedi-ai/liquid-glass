@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Legacy createGlass controls</title>
+  <!-- Minimal stand-in for the removed landing page: one library range and one
+       library search field, wired with nothing but the legacy public API.
+       Used by the focus checks at the end of tests/legacy/material.browser.mjs. -->
+  <!-- glass.css is the package's "./style.css" export; it @imports menu.css and range.css. -->
+  <link rel="stylesheet" href="../../lib/glass.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 40px;
+      font: 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f6f8;
+    }
+    main {
+      display: grid;
+      gap: 32px;
+      width: 420px;
+    }
+  </style>
+  <main>
+    <div class="lg-range">
+      <input id="light-range" type="range" min="0" max="100" value="50" aria-label="Light" />
+    </div>
+    <div class="lg-field" data-glass="regular">
+      <input id="component-search" type="search" placeholder="Search" aria-label="Search" />
+    </div>
+  </main>
+  <script type="module">
+    import { createGlass, createGlassRange } from '../../lib/glass.js';
+    const manager = createGlass({
+      sampleBackdrop: () => ({ luminance: 0.88, density: 0, color: [235, 238, 244] }),
+    });
+    manager.scan();
+    const range = createGlassRange(manager, document.querySelector('#light-range'));
+    window.fixture = { manager, range, ready: true };
+  </script>
+</html>

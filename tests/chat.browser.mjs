@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 const origin = process.env.SITE_URL || 'http://localhost:4340';
+const QA = process.env.QA_DIR || '/tmp/liquid-chat-qa';
 const targets = await (await fetch(`http://localhost:${process.env.CDP_PORT || 9224}/json/list`)).json();
 const ws = new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
 await new Promise(resolve=>ws.addEventListener('open',resolve,{once:true}));
@@ -30,15 +31,15 @@ const key=async key=>{
   await call('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:codes[key]||0});
   await pause(50);
 };
-const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const b=Buffer.from(s.data,'base64');await writeFile(`/tmp/liquid-chat-qa/${name}.png`,b);return PNG.sync.read(b);};
+const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const b=Buffer.from(s.data,'base64');await writeFile(`${QA}/chat-${name}.png`,b);return PNG.sync.read(b);};
 const navigate=async path=>{await call('Page.navigate',{url:origin+path});await pause(900);};
 try {
-  await mkdir('/tmp/liquid-chat-qa',{recursive:true});
+  await mkdir(QA,{recursive:true});
   await call('Page.enable');await call('Runtime.enable');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
   await call('Emulation.setEmulatedMedia',{features:[]});
-  await navigate('/chat/');
-  await evaluate('localStorage.removeItem("liquid-chat-v1")');await navigate('/chat/');
+  await navigate('/site/chat/');
+  await evaluate('localStorage.removeItem("liquid-chat-v1")');await navigate('/site/chat/');
   check(await evaluate('liquidChat.surfaces.renderer==="refractive"'),'enhanced material initializes');
   check(await evaluate('document.querySelector("#composer").dataset.surfaceDisplacement==="12.0"'),'composer uses explicit 12px peak displacement');
   check(await evaluate('document.querySelectorAll("h1").length===1 && document.documentElement.scrollWidth===innerWidth'),'desktop semantic heading and no overflow');
@@ -97,7 +98,7 @@ try {
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-reduced-transparency',value:'reduce'}]});
   check(await evaluate('getComputedStyle(document.querySelector(".surface-warp")).backdropFilter==="none" && getComputedStyle(document.querySelector(".sidebar")).transitionDuration==="0s"'),'reduced transparency and motion remove filtering and motion');
   await call('Emulation.setEmulatedMedia',{features:[]});
-  await navigate('/chat/?renderer=css');
+  await navigate('/site/chat/?renderer=css');
   check(await evaluate('liquidChat.surfaces.renderer==="css" && document.querySelectorAll("[data-surface-ready]").length===0'),'CSS fallback initializes without SVG displacement');
   await shot('mobile-fallback');
   await call('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});
@@ -119,5 +120,5 @@ try {
   check(changed/total>.12,'live DOM shoulder actually refracts, measured against displacement disabled');
   check(centerDiff/centerN<3,'flat interior stays optically neutral');
   check(errors.length===0,`no browser runtime exceptions (${errors.join('; ')})`);
-  console.log(`\n${passed} chat and material checks passed. Screenshots: /tmp/liquid-chat-qa/`);
+  console.log(`\n${passed} chat and material checks passed. Screenshots: ${QA}`);
 } finally { ws.close(); }

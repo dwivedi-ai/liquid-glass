@@ -1,0 +1,300 @@
+{
+ "date": "2026-11-16T20:31:18.334Z",
+ "note": "WebKitGTK is a Linux WebKit port. It is not Safari and not iOS; no Apple device or Safari build was tested.",
+ "engines": {
+  "firefox": {
+   "status": "pass",
+   "name": "Firefox",
+   "version": "Firefox 160.0",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0",
+   "headless": true,
+   "supportsParse": true,
+   "forcedSvgFilterRenders": false,
+   "backdropBlurRenders": false,
+   "results": [
+    {
+     "name": "capability: backdrop-filter blur on a plain element",
+     "ok": true,
+     "detail": "DOES NOT RENDER in this build/mode (range stays 157); glass here is tint and reflection only"
+    },
+    {
+     "name": "CSS path: the surface declares diffusion and tints its backdrop",
+     "ok": true,
+     "detail": "computed \"blur(2px) saturate(1.16)\", interior range 127 vs backdrop 157"
+    },
+    {
+     "name": "capability: CSS.supports() for an SVG backdrop filter",
+     "ok": true,
+     "detail": "returns true"
+    },
+    {
+     "name": "capability: forced SVG backdrop filter",
+     "ok": true,
+     "detail": "renders NOTHING (0.0% of shoulder pixels change); interior differs from the CSS path by mean 0.00"
+    },
+    {
+     "name": "forcing the unsupported path does not blank the control",
+     "ok": true,
+     "detail": "interior mean delta vs CSS path 0.00"
+    },
+    {
+     "name": "auto selects the CSS renderer on this engine",
+     "ok": true,
+     "detail": "css"
+    },
+    {
+     "name": "capability: automatic mirror renderer",
+     "ok": true,
+     "detail": "selected for surfaces with a declared backdrop"
+    },
+    {
+     "name": "mirror: a declared ancestor backdrop selects the mirror renderer",
+     "ok": true,
+     "detail": "{\"renderer\":\"mirror\",\"ready\":true,\"filter\":\"url(\\\"#liquid-surface-1\\\")\",\"offset\":0}"
+    },
+    {
+     "name": "mirror: the copied backdrop coincides with the real one",
+     "ok": true,
+     "detail": "largest offset 0px"
+    },
+    {
+     "name": "mirror: the shoulder refracts and the centre stays clear",
+     "ok": true,
+     "detail": "30% of shoulder pixels and 0.0% of centre pixels change with the filter"
+    },
+    {
+     "name": "nine studies initialize with the CSS renderer",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "every glass surface is laid out, visible, diffused and has a reflection canvas",
+     "ok": true,
+     "detail": "22 surfaces"
+    },
+    {
+     "name": "surfaces with a declared backdrop use the mirror renderer; the rest stay on the CSS path with no filter",
+     "ok": true,
+     "detail": "22 of 22 mirrored"
+    },
+    {
+     "name": "no horizontal overflow at 1200 px",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"music\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"controls\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"composer\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"notifications\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "mirror: an element backdrop shows through the glass, not the stage colour",
+     "ok": true,
+     "detail": "colour range 190 inside the editor panel"
+    },
+    {
+     "name": "mirror: the copy follows the backdrop element's own filter",
+     "ok": true,
+     "detail": "brightness(0.6) / brightness(0.6)"
+    },
+    {
+     "name": "mirror: the chat composer refracts the wallpaper",
+     "ok": true,
+     "detail": "{\"renderer\":\"mirror\",\"ready\":true,\"image\":\"-moz-element(#liquid-backdrop-1)\"}"
+    },
+    {
+     "name": "pointer: a glass toggle changes state",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "pointer: press lights the surface and release clears it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "keyboard: Enter opens the native dialog and Escape closes it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "text entry: focused composer has no outline or box shadow",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "keyboard: Space lights only the circular Send, release clears it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "narrow layout has no horizontal overflow",
+     "ok": true,
+     "detail": "viewport 390px, overflow -12px"
+    },
+    {
+     "name": "morph: Enter opens and focuses the first item",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "morph: Escape closes, restores focus and geometry",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "morph: a second click mid-flight reverses to closed",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  "webkit": {
+   "status": "pass",
+   "name": "WebKitGTK",
+   "version": "WebKitGTK 2.54.2",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+   "headless": true,
+   "supportsParse": true,
+   "forcedSvgFilterRenders": false,
+   "backdropBlurRenders": true,
+   "results": [
+    {
+     "name": "capability: backdrop-filter blur on a plain element",
+     "ok": true,
+     "detail": "renders (stripe contrast range 157 → 39)"
+    },
+    {
+     "name": "CSS path: the surface declares diffusion and tints its backdrop",
+     "ok": true,
+     "detail": "computed \"blur(2px) saturate(1.16)\", interior range 136 vs backdrop 157"
+    },
+    {
+     "name": "capability: CSS.supports() for an SVG backdrop filter",
+     "ok": true,
+     "detail": "returns true"
+    },
+    {
+     "name": "capability: forced SVG backdrop filter",
+     "ok": true,
+     "detail": "renders NOTHING (0.0% of shoulder pixels change); interior differs from the CSS path by mean 0.00"
+    },
+    {
+     "name": "forcing the unsupported path does not blank the control",
+     "ok": true,
+     "detail": "interior mean delta vs CSS path 0.00"
+    },
+    {
+     "name": "auto selects the CSS renderer on this engine",
+     "ok": true,
+     "detail": "css"
+    },
+    {
+     "name": "capability: automatic mirror renderer",
+     "ok": true,
+     "detail": "NOT selected on this engine; declared-backdrop surfaces stay on the CSS path"
+    },
+    {
+     "name": "nine studies initialize with the CSS renderer",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "every glass surface is laid out, visible, diffused and has a reflection canvas",
+     "ok": true,
+     "detail": "22 surfaces"
+    },
+    {
+     "name": "surfaces with a declared backdrop use the mirror renderer; the rest stay on the CSS path with no filter",
+     "ok": true,
+     "detail": "0 of 22 mirrored"
+    },
+    {
+     "name": "no horizontal overflow at 1200 px",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"music\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"controls\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"composer\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "\"notifications\" stage renders content",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "pointer: a glass toggle changes state",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "pointer: press lights the surface and release clears it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "keyboard: Enter opens the native dialog and Escape closes it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "text entry: focused composer has no outline or box shadow",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "keyboard: Space lights only the circular Send, release clears it",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "narrow layout has no horizontal overflow",
+     "ok": true,
+     "detail": "viewport 390px, overflow 0px"
+    },
+    {
+     "name": "morph: Enter opens and focuses the first item",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "morph: Escape closes, restores focus and geometry",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "morph: a second click mid-flight reverses to closed",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  }
+ }
+}

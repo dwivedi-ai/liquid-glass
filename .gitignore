@@ -6,5 +6,11 @@ dist/
 !.env.example
 *.log
 # Historical local exports are reproducible; retain the current download only.
-assets/*.tgz
-!assets/ankit-liquid-glass-0.6.6.tgz
+site/assets/*.tgz
+!site/assets/ankit-liquid-glass-0.8.0.tgz
+
+# Test launcher output (logs, screenshots)
+test-results/
+
+# Reproducible web-side reference captures (node scripts/capture-web-reference.mjs)
+tests/native/captures/

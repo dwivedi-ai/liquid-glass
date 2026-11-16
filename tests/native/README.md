@@ -63,4 +63,25 @@ Keep each PNG/movie with its JSON, Xcode/runtime build information, exact simula
 
 The fixture records its safe-area viewport, not the full screenshot's global coordinate transform. Locate the specimen in the original image and record the crop origin separately; include safe-area/status-bar offsets when translating points to screenshot pixels. Separate foreground, interior material, boundary, and exterior shadow masks during comparisons. Any screenshot showing the controls or export sheet must be excluded from the reference set.
 
-Current status: **source prepared; native build, runtime validation, and native captures pending on macOS/Xcode.** The existing web implementation is unaffected.
+## Web side of the comparison (`createSurfaces`)
+
+[`web-fixture.html`](./web-fixture.html) mirrors this app for the active renderer: the same five scenes, the 520 × 60 toolbar, the 160 × 52 capsule and the 160 × 52 → 280 × 176 custom menu (using `createMorphMenu`), the same 40% vertical placement and the same fit factor. CSS pixels stand for points.
+
+```sh
+node scripts/capture-web-reference.mjs                       # 1024 × 768 @2x
+node scripts/capture-web-reference.mjs --device=iphone-portrait   # 402 × 874 @3x, fit < 1
+```
+
+This writes, under `tests/native/captures/web/<device>/` (git-ignored, reproducible):
+
+- a PNG and a JSON sidecar per scene × specimen × appearance (renderer, geometry, resolved material, device pixel ratio, resolved font, user agent);
+- for the custom menu, the settled open state and a screencast frame sequence with elapsed milliseconds from the `open()` call;
+- `manifests/<id>.json`, one fixture per still or motion sequence, in the format of `scripts/compare-reference.mjs`, with every native `reference` set to `null`.
+
+Running the comparison on any of these manifests exits **2** with `comparisonStatus: "incomplete"` and `nativeReferenceAvailable: false`. That is the intended result until native captures exist.
+
+To complete a comparison on a Mac: capture the same scene/specimen natively as described above, set the web device size to the native sidecar's safe-area viewport and display scale, re-run the web capture, put the native PNG path in the manifest's `reference`, fill `osBuild`, `device`, `captureMethod` and `source`, add rim/center region masks, then run `node scripts/compare-reference.mjs <manifest> --out report.json --diff-dir diffs`. Calibrate material parameters only against differences such a report measures.
+
+Known mismatches to account for before reading any number: the web capture uses the system font available to headless Chrome (recorded in the sidecar), not San Francisco; the web layout is laid out at its final size, while the native fixture scales a full-size specimen when the fit factor is below 1; screencast frames are downscaled and suitable for timing and shape only.
+
+Current status (17 November 2026): **native build, runtime validation and native captures are still pending; no Mac, Xcode, simulator or iOS device was available.** The Swift source remains uncompiled. The web fixture and capture pipeline above run and are verified in Chrome 157 only. No native parity figure exists, and no Apple material constant has been inferred.
