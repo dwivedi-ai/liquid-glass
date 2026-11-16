@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Surface benchmark</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../lib/surface.css">
+<style>
+/* Open this page on any device (same Wi-Fi: http://<host-ip>:4340/tests/fixtures/bench.html),
+   press Run, then Copy. On desktop it is driven by scripts/bench.mjs. */
+body { margin:0; font:14px/1.4 system-ui, sans-serif; background:#e9edf3; color:#111; }
+#panel { position:sticky; top:0; z-index:5; background:#fff; padding:10px 12px; border-bottom:1px solid #ccd; }
+#panel button { font:inherit; padding:8px 14px; margin-right:6px; }
+#out { white-space:pre-wrap; font:11px/1.35 ui-monospace, monospace; max-height:38vh; overflow:auto; margin:8px 0 0; }
+#field { position:relative; background:repeating-linear-gradient(117deg,#476f9e 0 12px,#e4c2ad 12px 36px); padding:12px; display:flex; flex-wrap:wrap; gap:12px; align-content:flex-start; min-height:300vh; }
+.cell { display:grid; place-items:center; border-radius:22px; color:#102030; }
+</style>
+<div id="panel"><button id="run">Run benchmark</button><button id="copy">Copy JSON</button><span id="state">idle</span><pre id="out"></pre></div>
+<div id="field"></div>
+<script type="module">
+import { createSurfaces } from '../../lib/surface.js';
+const field = document.querySelector('#field');
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const summarize = values => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = q => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
+  const round = v => Math.round(v * 10) / 10;
+  return { frames: sorted.length, p50: round(at(.5)), p95: round(at(.95)), max: round(sorted.at(-1) ?? 0),
+    over33ms: sorted.filter(v => v > 33.4).length };
+};
+/** Frame intervals while `step(i)` runs once per animation frame. */
+async function frames(count, step) {
+  const deltas = []; let last = performance.now();
+  for (let i = 0; i < count; i++) { step(i); await frame(); const now = performance.now(); deltas.push(now - last); last = now; }
+  return summarize(deltas);
+}
+function populate(count, distinct) {
+  field.replaceChildren();
+  const cells = [];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'cell';
+    // Distinct sizes defeat the geometry cache (worst case); identical sizes exercise it.
+    const w = distinct ? 150 + (i * 7) % 90 : 180, h = distinct ? 60 + (i * 5) % 50 : 72;
+    el.style.cssText = `width:${w}px;height:${h}px`;
+    el.dataset.surface = ['control', 'lens', 'notice', 'ink'][i % 4];
+    el.textContent = i + 1;
+    field.append(el); cells.push(el);
+  }
+  return cells;
+}
+async function scenario(count, distinct) {
+  let longTasks = 0, longest = 0;
+  const observer = 'PerformanceObserver' in window && PerformanceObserver.supportedEntryTypes?.includes('longtask')
+    ? new PerformanceObserver(list => list.getEntries().forEach(e => { longTasks++; longest = Math.max(longest, e.duration); })) : null;
+  observer?.observe({ entryTypes: ['longtask'] });
+  scrollTo(0, 0);
+  const cells = populate(count, distinct);
+  await frame();
+  const t0 = performance.now();
+  const surfaces = createSurfaces({ root: field });
+  const mountMs = performance.now() - t0;
+  const visible = cells.filter(el => el.getBoundingClientRect().top < innerHeight + 160);
+  let readyMs = null;
+  for (let i = 0; i < 300 && readyMs === null; i++) {
+    if (surfaces.renderer === 'css' || visible.every(el => el.hasAttribute('data-surface-ready'))) readyMs = performance.now() - t0;
+    else await wait(10);
+  }
+  await wait(200);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const scroll = await frames(90, i => scrollTo(0, max * (0.5 - 0.5 * Math.cos(i / 90 * Math.PI * 2))));
+  scrollTo(0, 0); await wait(100);
+  const target = cells[0], box = target.getBoundingClientRect();
+  const pointer = await frames(60, i => target.dispatchEvent(new PointerEvent('pointermove', {
+    bubbles: true, clientX: box.left + box.width * (i % 30) / 30, clientY: box.top + box.height / 2 })));
+  // Geometry animation: every frame changes the size of up to 6 surfaces.
+  const moving = cells.slice(0, Math.min(6, count));
+  const base = moving.map(el => [parseFloat(el.style.width), parseFloat(el.style.height)]);
+  const t1 = performance.now();
+  const resize = await frames(60, i => moving.forEach((el, n) => {
+    el.style.width = `${base[n][0] + 40 * Math.sin(i / 60 * Math.PI)}px`;
+    el.style.height = `${base[n][1] + 20 * Math.sin(i / 60 * Math.PI)}px`;
+  }));
+  resize.totalMs = Math.round(performance.now() - t1);
+  await wait(150);
+  const filtersLive = document.querySelectorAll('.surface-definitions filter').length;
+  const t2 = performance.now();
+  surfaces.destroy();
+  const destroyMs = performance.now() - t2;
+  observer?.disconnect();
+  const round = v => v === null ? null : Math.round(v * 10) / 10;
+  return { count, sizes: distinct ? 'distinct' : 'identical', visible: visible.length, mountMs: round(mountMs), readyMs: round(readyMs),
+    destroyMs: round(destroyMs), filtersLive, filtersAfterDestroy: document.querySelectorAll('.surface-definitions filter').length,
+    longTasks, longestTaskMs: round(longest), scroll, pointer, resize };
+}
+async function churn(rounds = 40) {
+  populate(0);
+  const surfaces = createSurfaces({ root: field });
+  const t0 = performance.now();
+  for (let i = 0; i < rounds; i++) {
+    const el = document.createElement('div');
+    el.className = 'cell'; el.style.cssText = `width:${160 + i}px;height:70px`;
+    field.append(el);
+    const handle = surfaces.mount(el, { kind: 'lens' });
+    await frame(); handle.destroy(); el.remove();
+  }
+  const ms = performance.now() - t0;
+  await wait(100);
+  const result = { rounds, ms: Math.round(ms), filtersLeft: document.querySelectorAll('.surface-definitions filter').length,
+    opticsLeft: document.querySelectorAll('.surface-optics').length };
+  surfaces.destroy();
+  return result;
+}
+window.runBench = async ({ counts = [1, 20, 100] } = {}) => {
+  const state = document.querySelector('#state');
+  const results = { userAgent: navigator.userAgent, devicePixelRatio, viewport: [innerWidth, innerHeight],
+    hardwareConcurrency: navigator.hardwareConcurrency, deviceMemory: navigator.deviceMemory ?? null,
+    date: new Date().toISOString(), renderer: null, scenarios: [], churn: null };
+  for (const count of counts) for (const distinct of count === 1 ? [true] : [true, false]) {
+    state.textContent = `running ${count} ${distinct ? 'distinct' : 'identical'}…`;
+    results.scenarios.push(await scenario(count, distinct));
+  }
+  state.textContent = 'running mount/unmount churn…';
+  results.churn = await churn();
+  const probe = createSurfaces({ root: document.createElement('div') }); results.renderer = probe.renderer; probe.destroy();
+  field.replaceChildren();
+  state.textContent = 'done';
+  document.querySelector('#out').textContent = JSON.stringify(results, null, 1);
+  window.benchResults = results;
+  return results;
+};
+document.querySelector('#run').addEventListener('click', () => runBench());
+document.querySelector('#copy').addEventListener('click', () => navigator.clipboard?.writeText(JSON.stringify(window.benchResults || {}, null, 1)));
+</script></html>

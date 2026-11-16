@@ -1,0 +1,201 @@
+{
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+ "devicePixelRatio": 3,
+ "viewport": [
+  390,
+  844
+ ],
+ "hardwareConcurrency": 8,
+ "deviceMemory": 16,
+ "date": "2026-11-16T18:43:27.074Z",
+ "renderer": "refractive",
+ "scenarios": [
+  {
+   "count": 1,
+   "sizes": "distinct",
+   "visible": 1,
+   "mountMs": 103.5,
+   "readyMs": 151.2,
+   "destroyMs": 1.9,
+   "filtersLive": 1,
+   "filtersAfterDestroy": 0,
+   "longTasks": 2,
+   "longestTaskMs": 126,
+   "scroll": {
+    "frames": 90,
+    "p50": 16.6,
+    "p95": 19,
+    "max": 22.8,
+    "over33ms": 0
+   },
+   "pointer": {
+    "frames": 60,
+    "p50": 16.8,
+    "p95": 22.1,
+    "max": 30,
+    "over33ms": 0
+   },
+   "resize": {
+    "frames": 60,
+    "p50": 33.8,
+    "p95": 44.6,
+    "max": 55.5,
+    "over33ms": 33,
+    "totalMs": 1915
+   }
+  },
+  {
+   "count": 20,
+   "sizes": "distinct",
+   "visible": 12,
+   "mountMs": 515.3,
+   "readyMs": 1057.8,
+   "destroyMs": 4,
+   "filtersLive": 20,
+   "filtersAfterDestroy": 0,
+   "longTasks": 64,
+   "longestTaskMs": 752,
+   "scroll": {
+    "frames": 90,
+    "p50": 16.7,
+    "p95": 53.9,
+    "max": 97.9,
+    "over33ms": 16
+   },
+   "pointer": {
+    "frames": 60,
+    "p50": 25.3,
+    "p95": 26.5,
+    "max": 26.7,
+    "over33ms": 0
+   },
+   "resize": {
+    "frames": 60,
+    "p50": 274.9,
+    "p95": 377.7,
+    "max": 384.1,
+    "over33ms": 59,
+    "totalMs": 16480
+   }
+  },
+  {
+   "count": 20,
+   "sizes": "identical",
+   "visible": 11,
+   "mountMs": 279.2,
+   "readyMs": 279.4,
+   "destroyMs": 3.5,
+   "filtersLive": 20,
+   "filtersAfterDestroy": 0,
+   "longTasks": 61,
+   "longestTaskMs": 485,
+   "scroll": {
+    "frames": 90,
+    "p50": 17,
+    "p95": 37.3,
+    "max": 47.4,
+    "over33ms": 9
+   },
+   "pointer": {
+    "frames": 60,
+    "p50": 27.6,
+    "p95": 31.6,
+    "max": 32.3,
+    "over33ms": 0
+   },
+   "resize": {
+    "frames": 60,
+    "p50": 176.9,
+    "p95": 244.3,
+    "max": 249.9,
+    "over33ms": 59,
+    "totalMs": 10917
+   }
+  },
+  {
+   "count": 100,
+   "sizes": "distinct",
+   "visible": 12,
+   "mountMs": 586.1,
+   "readyMs": 587.1,
+   "destroyMs": 20.9,
+   "filtersLive": 100,
+   "filtersAfterDestroy": 0,
+   "longTasks": 103,
+   "longestTaskMs": 856,
+   "scroll": {
+    "frames": 90,
+    "p50": 57.9,
+    "p95": 280.7,
+    "max": 345.7,
+    "over33ms": 61
+   },
+   "pointer": {
+    "frames": 60,
+    "p50": 48.1,
+    "p95": 50.4,
+    "max": 52.4,
+    "over33ms": 59
+   },
+   "resize": {
+    "frames": 60,
+    "p50": 302.7,
+    "p95": 334.9,
+    "max": 348.8,
+    "over33ms": 59,
+    "totalMs": 17643
+   }
+  },
+  {
+   "count": 100,
+   "sizes": "identical",
+   "visible": 11,
+   "mountMs": 400.8,
+   "readyMs": 402.3,
+   "destroyMs": 13.7,
+   "filtersLive": 100,
+   "filtersAfterDestroy": 0,
+   "longTasks": 104,
+   "longestTaskMs": 654,
+   "scroll": {
+    "frames": 90,
+    "p50": 64.4,
+    "p95": 172,
+    "max": 218,
+    "over33ms": 60
+   },
+   "pointer": {
+    "frames": 60,
+    "p50": 47.4,
+    "p95": 50.3,
+    "max": 51.1,
+    "over33ms": 59
+   },
+   "resize": {
+    "frames": 60,
+    "p50": 223.7,
+    "p95": 258.5,
+    "max": 262.5,
+    "over33ms": 59,
+    "totalMs": 13356
+   }
+  }
+ ],
+ "churn": {
+  "rounds": 40,
+  "ms": 3237,
+  "filtersLeft": 0,
+  "opticsLeft": 0
+ },
+ "environment": {
+  "browser": "Chrome/157.0.8103.78",
+  "headless": true,
+  "cpuThrottle": 4,
+  "mobileViewport": true,
+  "note": "Desktop Chrome on the development machine. Not a phone measurement."
+ },
+ "heapMB": {
+  "before": 0.51,
+  "afterAllScenariosAndGC": 1.09
+ }
+}

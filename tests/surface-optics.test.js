@@ -33,3 +33,24 @@ test('corner offsets preserve unit-normal geometry and symmetry at fractional di
     assert.ok(Math.hypot(a.dx,a.dy)<=1.000001);
   }
 });
+import { cornerTile } from '../lib/surface-optics.js';
+test('corner tiles continue as the straight-edge profile and a neutral interior', () => {
+  const pixels = 64, margin = 2, { size, dx, dy } = cornerTile(pixels, margin, 1, 0.6);
+  const at = (x, y) => y * size + x, last = size - 1;
+  for (let i = 0; i < size; i++) {
+    // Past the corner extent the field no longer varies along the edge...
+    assert.equal(Math.abs(dx[at(last, i)]), 0);
+    assert.equal(Math.abs(dy[at(i, last)]), 0);
+    assert.ok(Math.abs(dy[at(last, i)] - dy[at(last - 1, i)]) < 1e-6);
+    // ...and the tile is symmetric across its diagonal.
+    assert.ok(Math.abs(dy[at(last, i)] - dx[at(i, last)]) < 1e-6);
+    assert.ok(Number.isFinite(dx[at(i, i)]) && Math.hypot(dx[at(i, i)], dy[at(i, i)]) <= 1.000001);
+  }
+  assert.equal(Math.hypot(dx[at(last, last)], dy[at(last, last)]), 0, 'interior is neutral');
+  let matches = 0;
+  for (let y = 0; y < size; y++) {
+    const exact = sampleSurface(200, (y + 0.5) / pixels * 30, { width: 400, height: 300, radius: 30, bezel: 18 });
+    if (Math.abs(exact.dy - dy[at(last, y)]) < 1e-5) matches++;
+  }
+  assert.equal(matches, size, 'a normalized tile reproduces a real surface with the same ratios');
+});
