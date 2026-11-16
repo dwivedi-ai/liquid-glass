@@ -1,3 +1,10 @@
+/**
+ * RETIRED. Never run: tests/run.mjs lists this suite as retired and refuses it.
+ * Every check below drives the DOM of the original landing page, whose HTML was
+ * deleted (index.html is now the studies page and does not load lib/glass.css).
+ * The markup is unrecoverable, so these checks cannot be made to pass or fail
+ * honestly. Kept for history only. See tests/legacy/README.md.
+ */
 /** Integration checks against a scratch Chrome CDP session. Run the dev server,
  * then Chrome with --remote-debugging-port=9224 and a scratch --user-data-dir. */
 import assert from 'node:assert/strict';

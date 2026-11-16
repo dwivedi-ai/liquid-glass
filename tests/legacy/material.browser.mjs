@@ -1,8 +1,15 @@
-/** Pixel checks for transmission protection and fractional optical geometry.
- * These compare the material to declared invariants, not to a native iOS image. */
+/** Pixel checks for transmission protection and fractional optical geometry of
+ * the legacy createGlass renderer, plus focus-ring checks for its range and
+ * field styles. These compare the material to declared invariants, not to a
+ * native iOS image. Fixtures: tests/fixtures/material.html and
+ * tests/fixtures/legacy-controls.html. Env: SITE_URL (origin), CDP_PORT, QA_DIR.
+ * See tests/legacy/README.md for the known-failure and retired checks. */
 import assert from 'node:assert/strict';
 import { writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import { PNG } from 'pngjs';
+const qa = process.env.QA_DIR || '/tmp/liquid-qa';
+const site = (process.env.SITE_URL || 'http://localhost:4340').replace(/\/$/, '');
 const targets = await fetch(`http://127.0.0.1:${process.env.CDP_PORT || 9224}/json/list`).then(
   (r) => r.json(),
 );
@@ -28,14 +35,29 @@ const evaluate = async (expression) => {
   return r.result.value;
 };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-let checks = 0;
+let checks = 0,
+  known = 0,
+  retired = 0;
 function check(value, message) {
   assert.ok(value, message);
   checks++;
   console.log(`✓ ${message}`);
 }
+/** A check that fails because of a defect in lib/. It is still evaluated on
+ * every run: it must keep failing, and the suite errors if it starts passing so
+ * the marker cannot outlive the bug. */
+function knownFailure(value, message, defect) {
+  assert.ok(!value, `UNEXPECTED PASS of known failure "${message}": remove its knownFailure marker.`);
+  known++;
+  console.log(`KNOWN FAILURE: ${message} — ${defect}`);
+}
+/** A check whose target was landing-page application UI, not the library. */
+function retire(message, reason) {
+  retired++;
+  console.log(`RETIRED (landing page removed): ${message} — ${reason}`);
+}
 try {
-  await mkdir('/tmp/liquid-qa/material', { recursive: true });
+  await mkdir(path.join(qa, 'material'), { recursive: true });
   await call('Emulation.setEmulatedMedia', { features: [] });
   for (const dpr of [1, 1.25, 1.5, 2, 3]) {
     await call('Emulation.setDeviceMetricsOverride', {
@@ -45,7 +67,7 @@ try {
       mobile: false,
     });
     await call('Page.navigate', {
-      url: `${process.env.SITE_URL || 'http://localhost:4340'}/tests/fixtures/material.html?scene=white&text=1`,
+      url: `${site}/tests/fixtures/material.html?scene=white&text=1`,
     });
     await pause(500);
     const geometry = await evaluate(
@@ -58,7 +80,7 @@ try {
     );
     const shot = await call('Page.captureScreenshot', { format: 'png' }),
       buffer = Buffer.from(shot.data, 'base64');
-    await writeFile(`/tmp/liquid-qa/material/dpr-${dpr}.png`, buffer);
+    await writeFile(path.join(qa, 'material', `dpr-${dpr}.png`), buffer);
     const png = PNG.sync.read(buffer);
     let minimum = 255;
     // Full center contains black source lettering, but no foreground labels.
@@ -89,7 +111,7 @@ try {
       mobile: false,
     });
     await call('Page.navigate', {
-      url: `${process.env.SITE_URL || 'http://localhost:4340'}/tests/fixtures/material.html?scene=white&text=1`,
+      url: `${site}/tests/fixtures/material.html?scene=white&text=1`,
     });
     await pause(400);
     await evaluate(`(() => {
@@ -140,7 +162,7 @@ try {
   });
   for (const large of [false, true]) {
     await call('Page.navigate', {
-      url: `${process.env.SITE_URL || 'http://localhost:4340'}/tests/fixtures/material.html?scene=gray`,
+      url: `${site}/tests/fixtures/material.html?scene=gray`,
     });
     await pause(400);
     const g = await evaluate(`(async()=>{
@@ -159,7 +181,7 @@ try {
       low = Math.min(low, value);
       high = Math.max(high, value);
     }
-    await writeFile(`/tmp/liquid-qa/uniform-${large}.png`, PNG.sync.write(png));
+    await writeFile(path.join(qa, `uniform-${large}.png`), PNG.sync.write(png));
     check(
       high - low <= 1,
       `${large ? 'large' : 'small'} transmission adds no interior band on uniform content (range ${high - low})`,
@@ -177,13 +199,25 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await call('Page.navigate', { url: process.env.SITE_URL || 'http://localhost:4340' });
+  // Headless pages are unfocused by default, so :focus-visible never matches.
+  // Emulate a focused window, as a person using the keyboard would have.
+  await call('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await call('Page.navigate', { url: `${site}/tests/fixtures/legacy-controls.html` });
   await pause(800);
+  const slider = await evaluate(
+    `(()=>{const input=document.querySelector('#light-range');input.focus();input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const host=getComputedStyle(input.parentElement),thumb=getComputedStyle(input.parentElement.querySelector('.lg-range-thumb'));return{focusVisible:input.matches(':focus-visible'),cue:input.parentElement.hasAttribute('data-lg-range-keyboard'),input:getComputedStyle(input).outlineStyle,host:host.outlineStyle,thumbStyle:thumb.outlineStyle,thumbWidth:parseFloat(thumb.outlineWidth)}})()`,
+  );
   check(
-    await evaluate(
-      `(()=>{const input=document.querySelector('#light-range');input.focus();input.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));return getComputedStyle(input).outlineStyle==='none'&&getComputedStyle(input.parentElement).outlineStyle==='none'&&parseFloat(getComputedStyle(input.parentElement.querySelector('.lg-range-thumb')).outlineWidth)>0})()`,
-    ),
-    'slider keyboard focus is on its thumb with no track or native rectangular outline',
+    slider.focusVisible && slider.cue && slider.input === 'none' && slider.host === 'none',
+    'slider keyboard focus draws no track or native rectangular outline',
+  );
+  // The original assertion was only `outline-width > 0`, which current Chrome
+  // satisfies even for `outline-style: none` (the width computes to 3px). The
+  // ring is visible only if the style is not `none` as well.
+  knownFailure(
+    slider.thumbStyle !== 'none' && slider.thumbWidth > 0,
+    'slider keyboard focus is on its thumb',
+    `thumb outline-style is "${slider.thumbStyle}" while the input is :focus-visible with data-lg-range-keyboard set. lib/range.css:71 (.lg-range[data-lg-range]:has(input:focus-visible) > .lg-range-thumb { outline: none }, specificity 0,4,1) overrides the keyboard cue at lib/range.css:74 (specificity 0,4,0), so a keyboard user gets no focus indicator.`,
   );
   check(
     await evaluate(
@@ -191,13 +225,13 @@ try {
     ),
     'search has one inset focus boundary and no external double ring',
   );
-  check(
-    await evaluate(
-      `(()=>{const range=document.querySelector('#material-clarity');range.value='80';range.dispatchEvent(new Event('input'));return document.querySelector('#clarity-value').value==='80%'})()`,
-    ),
+  retire(
     'shared material clarity control updates its output',
+    '#material-clarity and #clarity-value were landing-page controls wired in app.js, not library API.',
   );
-  console.log(`${checks} material checks passed`);
+  console.log(
+    `${checks} material checks passed, ${known} known failure${known === 1 ? '' : 's'}, ${retired} retired.`,
+  );
 } finally {
   ws.close();
 }

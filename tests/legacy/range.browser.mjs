@@ -1,8 +1,12 @@
-/** Native-input range checks. Uses an existing scratch Chrome CDP session. */
+/** Native-input range checks for the legacy createGlassRange controller. Uses an
+ * existing scratch Chrome CDP session and injects its own fixture into
+ * tests/fixtures/legacy-stage.html. Env: SITE_URL (origin), CDP_PORT, QA_DIR. */
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 const port = process.env.CDP_PORT || 9224;
-const site = process.env.SITE_URL || 'http://127.0.0.1:4340/';
+const site = `${(process.env.SITE_URL || 'http://127.0.0.1:4340').replace(/\/$/, '')}/tests/fixtures/legacy-stage.html`;
+const qa = process.env.QA_DIR || '/tmp';
 const tabs = await fetch(`http://127.0.0.1:${port}/json/list`).then(response => response.json());
 const socket = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
 await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }));
@@ -32,6 +36,7 @@ async function pointer(type, point) {
   await call('Input.dispatchMouseEvent', { type, ...point, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
 }
 try {
+  await mkdir(qa, { recursive: true });
   await call('Page.navigate', { url: site });
   await wait(800);
   await evaluate(`(async()=>{
@@ -67,7 +72,7 @@ try {
   check(await evaluate(`getComputedStyle(rangeQA.host.querySelector('.lg-range-thumb')).scale==='1'`), 'pointer adjustment does not inflate the thumb');
   check(await evaluate(`(()=>{const i=rangeQA.input.getBoundingClientRect(),t=rangeQA.host.querySelector('.lg-range-thumb').getBoundingClientRect();const f=rangeQA.input.valueAsNumber/100;return Math.abs(t.left+t.width/2-(i.left+t.width/2+(i.width-t.width)*f))<1})()`), 'native and visual thumb positions agree under CSS zoom');
   const shot = await call('Page.captureScreenshot', { format: 'png' });
-  await writeFile('/tmp/liquid-range-active.png', Buffer.from(shot.data, 'base64'));
+  await writeFile(path.join(qa, 'liquid-range-active.png'), Buffer.from(shot.data, 'base64'));
   await evaluate('rangeQA.manager.setPreferences({motion:true})');
   check(await evaluate(`getComputedStyle(rangeQA.host.querySelector('.lg-range-thumb')).scale==='1'`), 'reduced motion remains stable during pointer adjustment');
   await evaluate('rangeQA.manager.setPreferences({transparency:true})');
@@ -88,7 +93,7 @@ try {
   check(await evaluate(`rangeQA.host.style.getPropertyValue('--lg-fraction')==='0.75'`), 'update supports programmatic values and changed bounds');
   await evaluate(`rangeQA.host.style.backgroundColor='pink';rangeQA.range.destroy()`);
   check(await evaluate(`!rangeQA.host.querySelector('.lg-range-thumb')&&!rangeQA.host.hasAttribute('data-lg-range')&&rangeQA.host.style.getPropertyValue('--lg-fraction')==='.2'&&rangeQA.host.style.backgroundColor==='pink'`), 'destroy restores owned state and preserves host changes');
-  console.log(`${passed} range browser checks passed.`);
+  console.log(`${passed} range browser checks passed, 0 known failures, 0 retired.`);
 } finally {
   await evaluate(`if(window.rangeQA){rangeQA.range.destroy();rangeQA.manager.destroy();rangeQA.scene.remove();rangeQA.css.remove();delete window.rangeQA}`).catch(() => {});
   socket.close();

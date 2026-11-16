@@ -1,11 +1,12 @@
 /**
- * Regressions for the independent menu controller. Start a scratch Chrome CDP
- * session and the static server; CDP_PORT and SITE_URL override the defaults.
- * This test adds and removes an isolated fixture without depending on app copy.
+ * Regressions for the legacy createGlassMenu controller. Start a scratch Chrome
+ * CDP session and the static server; CDP_PORT and SITE_URL (origin) override the
+ * defaults. This test adds and removes an isolated fixture inside
+ * tests/fixtures/legacy-stage.html, which supplies only the library CSS.
  */
 import assert from 'node:assert/strict';
 const port = process.env.CDP_PORT || 9224;
-const site = process.env.SITE_URL || 'http://127.0.0.1:4340/';
+const site = `${(process.env.SITE_URL || 'http://127.0.0.1:4340').replace(/\/$/, '')}/tests/fixtures/legacy-stage.html`;
 const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((response) =>
   response.json(),
 );
@@ -171,6 +172,9 @@ try {
     mobile: false,
   });
   await call('Emulation.setEmulatedMedia', { features: [] });
+  // Headless pages are unfocused by default, so :focus never matches and the
+  // keyboard-selection style could not be observed at all.
+  await call('Emulation.setFocusEmulationEnabled', { enabled: true });
   await call('Page.navigate', { url: site });
   await new Promise((resolve) => setTimeout(resolve, 800));
   const response = await call('Runtime.evaluate', {
@@ -183,11 +187,17 @@ try {
       response.exceptionDetails.exception?.description || response.exceptionDetails.text,
     );
   const results = response.result.value;
+  const failed = [];
   for (const [description, passed] of Object.entries(results)) {
-    assert.ok(passed, description);
-    console.log(`✓ ${description}`);
+    if (passed) console.log(`✓ ${description}`);
+    else {
+      failed.push(description);
+      console.log(`✗ ${description}`);
+    }
   }
-  console.log(`${Object.keys(results).length} menu browser checks passed.`);
+  const total = Object.keys(results).length;
+  assert.equal(failed.length, 0, `${failed.length} of ${total} menu checks failed: ${failed.join('; ')}`);
+  console.log(`${total} menu browser checks passed, 0 known failures, 0 retired.`);
 } finally {
   socket.close();
 }
