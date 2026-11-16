@@ -61,6 +61,8 @@
 .liquid-notice-dismiss { position: absolute !important; top: 6px; right: 7px; width: 36px; min-width: 36px; min-height: 36px; opacity: 0; }
 .liquid-notice:hover .liquid-notice-dismiss, .liquid-notice:focus-within .liquid-notice-dismiss { opacity: .7; }
 .liquid-notice-dismiss .liquid-icon svg { width: 16px; height: 16px; }
+/* The glyph stays 36px; the hit area reaches 44px without moving anything. */
+.liquid-notice-dismiss::after { content: ''; position: absolute; inset: -4px; }
 .liquid-notice[data-status='canceled'] { --surface-fill: 80 15 21; --surface-tint-lift: .07; }
 .liquid-notice[data-status='canceled'] .notice-status { color: #ff8f92; margin-left: 8px; }
 .liquid-segments { display: inline-flex; align-items: stretch; padding: 5px; gap: 2px; border-radius: 99px; position: relative; }
@@ -168,3 +170,6 @@
   .liquid-focus:is(:active,[data-surface-pressed]),
   .liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { transform:none; scale:1; transition-duration:0s; }
 }
+/* A glass control nested in another surface (the circular Send) resets its
+   border, which also removed the boundary forced-colors mode relies on. */
+@media (forced-colors:active) { .liquid-action.surface, .liquid-circle.surface, .liquid-focus.surface { border: 1px solid ButtonBorder; } }
