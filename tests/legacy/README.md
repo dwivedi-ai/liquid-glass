@@ -42,17 +42,10 @@ Every suite ends with one line: `N … checks passed, K known failures, R retire
 
 ## Known failures
 
-- **`legacy-material`: slider keyboard focus is on its thumb.** With a
-  keyboard-focused range (`input:focus-visible`, `data-lg-range-keyboard` set),
-  the thumb's computed `outline-style` is `none`, so there is no visible focus
-  indicator at all. `lib/range.css:71`
-  (`.lg-range[data-lg-range]:has(input:focus-visible) > .lg-range-thumb { outline: none }`,
-  specificity 0,4,1) outranks the keyboard cue at `lib/range.css:74`
-  (`.lg-range[data-lg-range][data-lg-range-keyboard] > .lg-range-thumb`,
-  specificity 0,4,0). The check originally asserted only `outline-width > 0`,
-  which Chrome reports as `3px` even when the style is `none`; it now also
-  requires a non-`none` style. The no-track-outline half of the original check
-  still passes and is reported as its own check.
+None at present. The marker was last used for the range thumb's missing keyboard
+focus ring (`lib/range.css`: the `:has(input:focus-visible)` suppression outranked
+the `[data-lg-range-keyboard]` cue). That is fixed and is now an ordinary check
+that also requires a non-`none` outline style, not only a width.
 
 ## Retired checks
 

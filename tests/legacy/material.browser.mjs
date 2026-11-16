@@ -214,10 +214,10 @@ try {
   // The original assertion was only `outline-width > 0`, which current Chrome
   // satisfies even for `outline-style: none` (the width computes to 3px). The
   // ring is visible only if the style is not `none` as well.
-  knownFailure(
+  // Regression for lib/range.css: the :focus-visible suppression outranked the keyboard cue.
+  check(
     slider.thumbStyle !== 'none' && slider.thumbWidth > 0,
     'slider keyboard focus is on its thumb',
-    `thumb outline-style is "${slider.thumbStyle}" while the input is :focus-visible with data-lg-range-keyboard set. lib/range.css:71 (.lg-range[data-lg-range]:has(input:focus-visible) > .lg-range-thumb { outline: none }, specificity 0,4,1) overrides the keyboard cue at lib/range.css:74 (specificity 0,4,0), so a keyboard user gets no focus indicator.`,
   );
   check(
     await evaluate(
