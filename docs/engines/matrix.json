@@ -1,5 +1,5 @@
 {
- "date": "2026-11-16T19:06:01.447Z",
+ "date": "2026-11-16T20:00:04.508Z",
  "note": "WebKitGTK is a Linux WebKit port. It is not Safari and not iOS; no Apple device or Safari build was tested.",
  "engines": {
   "firefox": {
@@ -43,6 +43,26 @@
      "detail": "css"
     },
     {
+     "name": "capability: automatic mirror renderer",
+     "ok": true,
+     "detail": "selected for surfaces with a declared backdrop"
+    },
+    {
+     "name": "mirror: a declared ancestor backdrop selects the mirror renderer",
+     "ok": true,
+     "detail": "{\"renderer\":\"mirror\",\"ready\":true,\"filter\":\"url(\\\"#liquid-surface-1\\\")\",\"offset\":0}"
+    },
+    {
+     "name": "mirror: the copied backdrop coincides with the real one",
+     "ok": true,
+     "detail": "largest offset 0px"
+    },
+    {
+     "name": "mirror: the shoulder refracts and the centre stays clear",
+     "ok": true,
+     "detail": "30% of shoulder pixels and 0.0% of centre pixels change with the filter"
+    },
+    {
      "name": "nine studies initialize with the CSS renderer",
      "ok": true,
      "detail": ""
@@ -53,9 +73,9 @@
      "detail": "22 surfaces"
     },
     {
-     "name": "no SVG filters or ready flags leak into the CSS path",
+     "name": "surfaces with a declared backdrop use the mirror renderer; the rest stay on the CSS path with no filter",
      "ok": true,
-     "detail": ""
+     "detail": "22 of 22 mirrored"
     },
     {
      "name": "no horizontal overflow at 1200 px",
@@ -170,6 +190,11 @@
      "detail": "css"
     },
     {
+     "name": "capability: automatic mirror renderer",
+     "ok": true,
+     "detail": "NOT selected on this engine; declared-backdrop surfaces stay on the CSS path"
+    },
+    {
      "name": "nine studies initialize with the CSS renderer",
      "ok": true,
      "detail": ""
@@ -180,9 +205,9 @@
      "detail": "22 surfaces"
     },
     {
-     "name": "no SVG filters or ready flags leak into the CSS path",
+     "name": "surfaces with a declared backdrop use the mirror renderer; the rest stay on the CSS path with no filter",
      "ok": true,
-     "detail": ""
+     "detail": "0 of 22 mirrored"
     },
     {
      "name": "no horizontal overflow at 1200 px",

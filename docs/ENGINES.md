@@ -42,6 +42,52 @@ results are not Safari results.
   forced colors*: opaque fill or system colors, no optical layers.
 - **No blank filters or disappearing controls** were found in either engine.
 
+## Refraction in Firefox: the mirror renderer
+
+Firefox parses `backdrop-filter: url(#filter)` and draws nothing, so until 0.7.1
+every Firefox user saw tint, diffusion and a rim highlight with no refraction: a
+transparent panel with a light edge. Firefox does apply an SVG filter to an
+ordinary element, so a surface whose host names its backdrop is now rendered by
+copying that backdrop into the surface, registered to the real one, and
+displacing the copy with the same tile filter Chromium uses.
+
+Declare the backdrop one of three ways:
+
+```html
+<div class="stage" data-surface-backdrop-root>   <!-- this ancestor's CSS background -->
+  <button data-surface="lens">…</button>
+</div>
+<button data-surface="lens" data-surface-backdrop="#feed">…</button>
+```
+
+```js
+surfaces.mount(element, { kind: 'lens', backdrop: stageElement });
+```
+
+Measured in Firefox 160 (`npm run test:engines`, 27/27): the shoulder refracts,
+the centre stays clear, the copy coincides with the real backdrop within 0.5 px
+(`engines/firefox-lab-mirror.png`, `engines/firefox-music-mirror.png`,
+`engines/firefox-controls-mirror.png`). All nine studies declare their stage.
+
+Limits, all by construction rather than tuning:
+
+- An **ancestor** backdrop contributes only its own CSS background layers. Its
+  pseudo-elements and other children (captions, decorative shapes, a parent
+  glass surface's tint) are not in the copy.
+- A **non-ancestor** backdrop (a feed, a video, an image element) is mirrored
+  live with Gecko's `-moz-element()`. No other engine has an equivalent.
+- The copy follows resize, class and style changes, CSS transitions on the
+  backdrop, and scrolling. A surface that is moved by a transform without a
+  resize needs `handle.refresh()`.
+- `background-attachment: fixed` and a non-default `background-origin` on the
+  backdrop are not reproduced.
+- Surfaces without a declared backdrop keep the CSS path, as before. The chat
+  app composer is in this group.
+- **WebKitGTK 2.54 draws the filtered copy wrongly**
+  (`engines/webkit-lab-mirror-not-selected.png`, captured with the renderer
+  forced), so automatic selection is limited to Gecko. Safari is untested.
+  `renderer: 'mirror'` forces the path for a host that has tested its engine.
+
 ## Differences and open problems
 
 - **Firefox diffusion is unverified.** In this headless Firefox, backdrop blur

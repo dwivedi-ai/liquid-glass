@@ -59,6 +59,22 @@ async function run(slug, page, origin) {
   record('forcing the unsupported path does not blank the control', blank.mean < 12, `interior mean delta vs CSS path ${blank.mean.toFixed(2)}`);
   const auto = await (async () => { await page.navigate(lab); return js(`lab.surfaces.renderer`); })();
   record('auto selects the CSS renderer on this engine', auto === 'css', auto);
+  // 1b. Mirror renderer: with a declared backdrop, refraction comes from an
+  // element filter over a copy of that backdrop instead of the backdrop filter.
+  const mirrorAuto = await js(`lab.surfaces.mirror`);
+  record('capability: automatic mirror renderer', true, mirrorAuto ? 'selected for surfaces with a declared backdrop' : 'NOT selected on this engine; declared-backdrop surfaces stay on the CSS path');
+  if (mirrorAuto) {
+  await js(`(window.lens=lab.add({label:'Sharp foreground',options:{backdrop:'#scene'}}),lab.settle(700))`);
+  const mirrorState = await js(`(()=>{const layer=lens.querySelector('.surface-mirror-layer'),scene=document.querySelector('#scene');if(!layer)return {renderer:lens.dataset.surfaceRenderer||'css'};const a=layer.getBoundingClientRect(),b=scene.getBoundingClientRect();return {renderer:lens.dataset.surfaceRenderer,ready:lens.hasAttribute('data-surface-ready'),filter:getComputedStyle(lens.querySelector('.surface-mirror')).filter,offset:Math.max(Math.abs(a.left-b.left-scene.clientLeft),Math.abs(a.top-b.top-scene.clientTop),Math.abs(a.width-scene.clientWidth),Math.abs(a.height-scene.clientHeight))}})()`);
+  record('mirror: a declared ancestor backdrop selects the mirror renderer', mirrorState.renderer === 'mirror' && mirrorState.ready && /url/.test(mirrorState.filter || ''), JSON.stringify(mirrorState));
+  record('mirror: the copied backdrop coincides with the real one', mirrorState.offset <= 0.5, `largest offset ${mirrorState.offset}px`);
+  const mirrored = await shot('lab-mirror');
+  await js(`(lens.querySelector('.surface-mirror').style.filter='none',lab.settle(250))`);
+  const mirroredOff = await shot('lab-mirror-filter-off');
+  const bent = compare(mirrored, mirroredOff, { x: 170, y: 101, width: 380, height: 8 });
+  const centre = compare(mirrored, mirroredOff, { x: 220, y: 170, width: 280, height: 40 });
+  record('mirror: the shoulder refracts and the centre stays clear', bent.changed > 0.12 && centre.changed < 0.02, `${Math.round(bent.changed * 100)}% of shoulder pixels and ${(centre.changed * 100).toFixed(1)}% of centre pixels change with the filter`);
+  }
 
   // 2. Studies: nothing missing, nothing blank.
   await page.setViewport(1200, 800);
@@ -66,7 +82,10 @@ async function run(slug, page, origin) {
   record('nine studies initialize with the CSS renderer', await js(`!!window.liquidStudies && liquidStudies.surfaces.renderer==='css' && document.querySelectorAll('.study').length===9`));
   const surfaces = await js(`(()=>{const all=[...document.querySelectorAll('.surface')].filter(el=>!el.closest('[hidden]'));const bad=all.filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el),base=getComputedStyle(el.querySelector(':scope > .surface-optics > .surface-base'));return !r.width||!r.height||cs.visibility==='hidden'||cs.opacity==='0'||!/blur/.test(base.backdropFilter||base.webkitBackdropFilter||'')||!el.querySelector('canvas').width});return {total:all.length,bad:bad.map(el=>el.id||el.className)}})()`);
   record('every glass surface is laid out, visible, diffused and has a reflection canvas', surfaces.total > 15 && !surfaces.bad.length, `${surfaces.total} surfaces${surfaces.bad.length ? `, failing: ${surfaces.bad.join(', ')}` : ''}`);
-  record('no SVG filters or ready flags leak into the CSS path', await js(`document.querySelectorAll('.surface-definitions filter').length===0 && !document.querySelector('[data-surface-ready]')`));
+  await js(`(async()=>{for(const stage of document.querySelectorAll('.stage')){stage.scrollIntoView({behavior:'instant',block:'center'});await new Promise(r=>setTimeout(r,250));}scrollTo(0,0)})()`);
+  const liquidStudies_mirror = await js(`liquidStudies.surfaces.mirror`);
+  const paths = await js(`(()=>{const all=[...document.querySelectorAll('.surface')].filter(el=>!el.closest('[hidden]'));const wrong=all.filter(el=>{const declared=liquidStudies.surfaces.mirror&&!!el.parentElement.closest('[data-surface-backdrop-root]'),mirror=el.dataset.surfaceRenderer==='mirror';return declared!==mirror||(!mirror&&el.hasAttribute('data-surface-ready'))}).map(el=>el.id||el.className);return {mirror:all.filter(el=>el.dataset.surfaceRenderer==='mirror').length,total:all.length,wrong}})()`);
+  record('surfaces with a declared backdrop use the mirror renderer; the rest stay on the CSS path with no filter', (liquidStudies_mirror ? paths.mirror > 15 : paths.mirror === 0) && !paths.wrong.length, `${paths.mirror} of ${paths.total} mirrored${paths.wrong.length ? `, wrong: ${paths.wrong.join(', ')}` : ''}`);
   record('no horizontal overflow at 1200 px', await js(`document.documentElement.scrollWidth<=innerWidth`));
   for (const [name, selector] of [['music', '.music-stage'], ['controls', '.controls-stage'], ['composer', '.blue-stage'], ['notifications', '.notifications-stage']]) {
     await js(`document.querySelector('${selector}').scrollIntoView({behavior:'instant',block:'center'})`); await wait(350);

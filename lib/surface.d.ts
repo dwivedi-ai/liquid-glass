@@ -30,6 +30,15 @@ export interface SurfaceMaterial {
 export interface SurfaceOptions {
   kind?: SurfaceKind;
   /**
+   * The element whose rendering is behind this surface, or a selector for it
+   * (nearest matching ancestor first, then the manager root). Used only by the
+   * mirror renderer. An ancestor contributes its own CSS background layers; any
+   * other element is mirrored live and requires Gecko's element image.
+   * Equivalent markup: `data-surface-backdrop="<selector>"` on the surface, or
+   * `data-surface-backdrop-root` on the ancestor.
+   */
+  backdrop?: Element | string;
+  /**
    * Overrides for the kind's recipe. `configure()` merges field by field,
    * including inside `lighting`; `null` removes an override. Non-finite or
    * mistyped values are ignored with one console warning and never reach CSS.
@@ -105,6 +114,12 @@ export interface Surfaces {
   scan(): void;
   refresh(): void;
   readonly renderer: 'refractive' | 'css';
+  /**
+   * True when surfaces with a declared backdrop are refracted by mirroring it
+   * (automatic in Gecko, or forced with `renderer: 'mirror'`). Each surface
+   * reports its own path in `data-surface-renderer`.
+   */
+  readonly mirror: boolean;
   destroy(): void;
 }
 export function createSurfaces(options?: {
@@ -114,7 +129,7 @@ export function createSurfaces(options?: {
    * diffusion-only path. `'refractive'` skips the engine check; use it only on an
    * engine you have verified, because other engines parse the filter and render nothing.
    */
-  renderer?: 'auto' | 'css' | 'refractive';
+  renderer?: 'auto' | 'css' | 'refractive' | 'mirror';
   materials?: Partial<Record<SurfaceKind, Partial<SurfaceMaterial>>>;
   /** Called on build and refresh() for surfaces without a pushed context. */
   sampleBackdrop?: SurfaceSampler;

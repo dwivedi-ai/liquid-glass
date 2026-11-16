@@ -14,6 +14,12 @@
 .surface-base { backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); -webkit-backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); }
 .surface-warp { opacity: 0; transition: opacity 140ms; }
 [data-surface-ready] > .surface-optics > .surface-warp { backdrop-filter: var(--surface-filter); opacity: 1; }
+/* Mirror renderer: the declared backdrop is copied into the surface and displaced
+   with an element filter, for engines whose backdrop filter cannot refract. */
+.surface-mirror-clip { position: absolute; inset: calc(-1 * var(--surface-mirror-pad, 60px)); border-radius: 0; overflow: hidden; filter: blur(var(--surface-blur, 2px)) saturate(1.16); }
+.surface-mirror-layer { position: absolute; }
+[data-surface-renderer='mirror'][data-surface-ready] > .surface-optics > .surface-mirror { filter: var(--surface-filter); }
+[data-surface-renderer='mirror'] > .surface-optics > :is(.surface-base, .surface-warp) { display: none; }
 .surface-tint { background: linear-gradient(145deg, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + var(--surface-tint-lift, .14))), rgb(var(--surface-fill) / var(--surface-tint, .2)) 48%, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + .04))); }
 .surface-reflection { width: 100%; height: 100%; opacity: var(--surface-reflection-opacity, 1); }
 .surface-touch { background: radial-gradient(ellipse at var(--surface-x) var(--surface-y), rgb(255 255 255 / .2), transparent 65%); opacity: 0; transition: opacity 280ms; }
@@ -28,6 +34,7 @@
   .surface > .surface-optics > .surface-base,
   .surface > .surface-optics > .surface-warp { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .surface .surface-tint { background: rgb(var(--surface-fill)); }
+  .surface > .surface-optics > .surface-mirror { display: none; }
 }
 @media (prefers-contrast: more) {
   .surface { outline: 1px solid currentColor; }
