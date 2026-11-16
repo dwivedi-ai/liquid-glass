@@ -35,8 +35,37 @@ export interface SurfaceOptions {
    * mistyped values are ignored with one console warning and never reach CSS.
    */
   material?: SurfaceMaterialOverrides;
-  /** `null` returns the element to its authored `data-surface-appearance`. */
-  appearance?: 'light' | 'dark' | null;
+  /**
+   * `'auto'` lets a small surface switch polarity from its backdrop context,
+   * with hysteresis. `null` returns the element to its authored
+   * `data-surface-appearance`. Without a context, `'auto'` keeps the authored value.
+   */
+  appearance?: 'light' | 'dark' | 'auto' | null;
+  /** Large surfaces never switch polarity. Default: `sidebar` and `panel` are large. */
+  size?: 'small' | 'large';
+}
+/**
+ * What the HOST knows about the content behind a surface. Script cannot read
+ * composited page pixels, so the library never infers this by itself.
+ */
+export interface SurfaceContext {
+  /** Relative luminance of the backdrop, 0 (black) to 1 (white). */
+  luminance?: number;
+  /** How busy the backdrop is, 0 (flat) to 1 (dense text or detail). Default 0. */
+  density?: number;
+  /** Nearby sRGB color, 0–255. Used to derive luminance when it is omitted. */
+  color?: [number, number, number];
+}
+export type SurfaceSampler = (rect: DOMRect, element: HTMLElement) => SurfaceContext | null | undefined;
+export interface SurfaceContextState {
+  luminance: number | null;
+  density: number;
+  color: [number, number, number] | null;
+  appearance: 'light' | 'dark' | null;
+  /** 0–1: how much bounded tint/diffusion protection is applied. */
+  protection: number;
+  tint: number;
+  blur: number;
 }
 export type SurfaceLighting = NonNullable<SurfaceMaterial['lighting']>;
 export type SurfaceMaterialOverrides = {
@@ -59,6 +88,9 @@ export interface SurfaceHandle {
   configure(options: SurfaceOptions): void;
   /** Re-read layout after changing size, radius or display state. */
   refresh(): void;
+  /** Push a context for this surface; `null` returns to the manager sampler or the authored recipe. */
+  setContext(context: SurfaceContext | null): void;
+  readonly context: SurfaceContextState | null;
   /** The validated recipe in effect: preset, manager overrides and this surface's overrides. */
   readonly material: SurfaceMaterial;
   /** Null until the element has been laid out, visible and built once. */
@@ -79,4 +111,6 @@ export function createSurfaces(options?: {
   root?: Document | HTMLElement;
   renderer?: 'auto' | 'css';
   materials?: Partial<Record<SurfaceKind, Partial<SurfaceMaterial>>>;
+  /** Called on build and refresh() for surfaces without a pushed context. */
+  sampleBackdrop?: SurfaceSampler;
 }): Surfaces;
