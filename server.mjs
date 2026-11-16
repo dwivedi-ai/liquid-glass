@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-const root = path.resolve(process.argv.includes('--dist') ? 'dist' : '.');
+import { fileURLToPath } from 'node:url';
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -16,12 +16,19 @@ const types = {
   '.mp3': 'audio/mpeg',
   '.webp': 'image/webp',
 };
-http
-  .createServer(async (req, res) => {
+
+/**
+ * Start the preview server. `port: 0` asks the OS for a free port, which is what
+ * the test launcher uses so it never collides with a developer's `npm run dev`.
+ * @returns {Promise<{origin:string, port:number, close():Promise<void>}>}
+ */
+export function startServer({ root = '.', port = 4340, host = '127.0.0.1' } = {}) {
+  const base = path.resolve(root);
+  const server = http.createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      let file = path.resolve(root, '.' + pathname);
-      if (!file.startsWith(root + path.sep) && file !== root) {
+      let file = path.resolve(base, '.' + pathname);
+      if (!file.startsWith(base + path.sep) && file !== base) {
         res.writeHead(403).end();
         return;
       }
@@ -50,5 +57,24 @@ http
     } catch {
       res.writeHead(404).end('Not found');
     }
-  })
-  .listen(4340, '127.0.0.1', () => console.log('Liquid → http://localhost:4340'));
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, () => {
+      const actual = server.address().port;
+      resolve({
+        origin: `http://${host === '127.0.0.1' ? 'localhost' : host}:${actual}`,
+        port: actual,
+        close: () => new Promise(done => { server.closeAllConnections?.(); server.close(() => done()); }),
+      });
+    });
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { origin } = await startServer({
+    root: process.argv.includes('--dist') ? 'dist' : '.',
+    port: Number(process.env.PORT) || 4340,
+  });
+  console.log(`Liquid → ${origin}`);
+}

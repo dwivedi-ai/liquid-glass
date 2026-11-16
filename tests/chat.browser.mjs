@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 const origin = process.env.SITE_URL || 'http://localhost:4340';
+const QA = process.env.QA_DIR || '/tmp/liquid-chat-qa';
 const targets = await (await fetch(`http://localhost:${process.env.CDP_PORT || 9224}/json/list`)).json();
 const ws = new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
 await new Promise(resolve=>ws.addEventListener('open',resolve,{once:true}));
@@ -30,10 +31,10 @@ const key=async key=>{
   await call('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:codes[key]||0});
   await pause(50);
 };
-const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const b=Buffer.from(s.data,'base64');await writeFile(`/tmp/liquid-chat-qa/${name}.png`,b);return PNG.sync.read(b);};
+const shot=async name=>{const s=await call('Page.captureScreenshot',{format:'png'});const b=Buffer.from(s.data,'base64');await writeFile(`${QA}/chat-${name}.png`,b);return PNG.sync.read(b);};
 const navigate=async path=>{await call('Page.navigate',{url:origin+path});await pause(900);};
 try {
-  await mkdir('/tmp/liquid-chat-qa',{recursive:true});
+  await mkdir(QA,{recursive:true});
   await call('Page.enable');await call('Runtime.enable');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
   await call('Emulation.setEmulatedMedia',{features:[]});
@@ -119,5 +120,5 @@ try {
   check(changed/total>.12,'live DOM shoulder actually refracts, measured against displacement disabled');
   check(centerDiff/centerN<3,'flat interior stays optically neutral');
   check(errors.length===0,`no browser runtime exceptions (${errors.join('; ')})`);
-  console.log(`\n${passed} chat and material checks passed. Screenshots: /tmp/liquid-chat-qa/`);
+  console.log(`\n${passed} chat and material checks passed. Screenshots: ${QA}`);
 } finally { ws.close(); }

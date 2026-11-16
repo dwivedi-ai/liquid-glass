@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Surface lab fixture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../lib/surface.css">
+<style>
+/* A deterministic scene for createSurfaces checks. ?scene=stripes|paper|gray|black|text|split */
+html, body { margin:0; height:100%; font-family:Arial, sans-serif; }
+.scene { position:relative; width:800px; height:500px; overflow:hidden; }
+.scene[data-scene='stripes'] { background:repeating-linear-gradient(117deg,#476f9e 0px,#476f9e 12px,#e4c2ad 12px,#e4c2ad 36px); }
+.scene[data-scene='paper'] { background:#f4f2ee; }
+.scene[data-scene='gray'] { background:#808080; }
+.scene[data-scene='black'] { background:#000; }
+.scene[data-scene='split'] { background:linear-gradient(90deg,#f6f6f4 50%,#101216 50%); }
+.scene[data-scene='text'] { background:#fbfbf8; color:#111; font:600 17px/21px Arial, sans-serif; padding:6px 10px; box-sizing:border-box; }
+.lab-lens { position:absolute; display:grid; place-items:center; font-size:18px; }
+</style>
+<div class="scene" id="scene"></div>
+<script type="module">
+import { createSurfaces } from '../../lib/surface.js';
+const params = new URLSearchParams(location.search);
+const scene = document.querySelector('#scene');
+scene.dataset.scene = params.get('scene') || 'stripes';
+if (scene.dataset.scene === 'text') scene.textContent = 'Readable content continues behind the material. '.repeat(90);
+const surfaces = createSurfaces({ renderer: params.get('renderer') || 'auto' });
+window.lab = {
+  surfaces, createSurfaces,
+  /** Add a lens; returns the element. Geometry is in CSS pixels. */
+  add({ x = 120, y = 100, width = 480, height = 180, radius = 35, kind = 'composer', style = '', label = '', options } = {}) {
+    const el = document.createElement('div');
+    el.className = 'lab-lens';
+    el.style.cssText = `left:${x}px;top:${y}px;width:${width}px;height:${height}px;border-radius:${typeof radius === 'number' ? radius + 'px' : radius};${style}`;
+    if (label) { const span = document.createElement('span'); span.textContent = label; el.append(span); }
+    scene.append(el);
+    el.handle = surfaces.mount(el, { kind, ...options });
+    return el;
+  },
+  settle: (ms = 180) => new Promise(resolve => setTimeout(resolve, ms)),
+};
+</script></html>
