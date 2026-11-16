@@ -44,6 +44,8 @@ try{
  await check('sendFilterBefore===sendLens.style.getPropertyValue("--surface-filter")','keyboard interaction preserves the geometry cache on refresh');
  await evaluate(`document.querySelector('#blue-message').dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));`);
  await check('!document.querySelector("#blue-form").hasAttribute("data-surface-pressed")','typing spaces never triggers button feedback');
+ // The release spring (480 ms) must be at rest before the preference changes.
+ await pause(520);
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await evaluate(`sendLens.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));`);
  await check('getComputedStyle(sendLens).transform==="none" && getComputedStyle(sendLens).scale==="1"','reduced motion keeps press light without elastic scaling');

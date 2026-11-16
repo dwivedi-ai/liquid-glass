@@ -22,8 +22,20 @@
 [data-surface-renderer='mirror'] > .surface-optics > :is(.surface-base, .surface-warp) { display: none; }
 .surface-tint { background: linear-gradient(145deg, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + var(--surface-tint-lift, .14))), rgb(var(--surface-fill) / var(--surface-tint, .2)) 48%, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + .04))); }
 .surface-reflection { width: 100%; height: 100%; opacity: var(--surface-reflection-opacity, 1); }
-.surface-touch { background: radial-gradient(ellipse at var(--surface-x) var(--surface-y), rgb(255 255 255 / .2), transparent 65%); opacity: 0; transition: opacity 280ms; }
-[data-surface-pressed] > .surface-optics > .surface-touch { opacity: 1; transition-duration: 70ms; }
+/* Contact light: starts at the point of contact and spreads through the surface
+   while held, follows the pointer, then fades in place on release. The reach is
+   a registered property so the gradient itself can animate. */
+@property --surface-touch-reach { syntax: '<percentage>'; inherits: false; initial-value: 16%; }
+.surface-touch {
+  background: radial-gradient(circle farthest-side at var(--surface-x) var(--surface-y), rgb(255 255 255 / .24), rgb(255 255 255 / .1) calc(var(--surface-touch-reach) * .5), transparent var(--surface-touch-reach));
+  opacity: 0;
+  transition: opacity 420ms ease-out, --surface-touch-reach 0s 420ms;
+}
+[data-surface-pressed] > .surface-optics > .surface-touch {
+  --surface-touch-reach: 190%;
+  opacity: 1;
+  transition: opacity 70ms, --surface-touch-reach 640ms cubic-bezier(.3, .55, .35, 1);
+}
 .surface-definitions { position: absolute; pointer-events: none; }
 [data-theme='dark'] .surface { --surface-fill: 25 29 38; box-shadow: 0 1px 3px rgb(0 0 0 / .08), 0 9px 26px -13px rgb(0 0 0 / .3); }
 [data-theme='dark'] .surface-reflection { opacity: var(--surface-reflection-opacity, .45); }
@@ -45,5 +57,5 @@
   .surface-optics { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .surface-warp, .surface-touch { transition: none; }
+  .surface-warp, .surface-touch, [data-surface-pressed] > .surface-optics > .surface-touch { transition: none; }
 }

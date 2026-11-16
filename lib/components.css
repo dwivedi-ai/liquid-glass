@@ -159,11 +159,18 @@
 @media (max-width:600px) { .liquid-composer { padding:20px; border-radius:29px; } .liquid-composer textarea { font-size:21px; min-height:83px; } .composer-actions { gap:10px; } .liquid-inline-action { padding:10px 14px; font-size:15px; } .liquid-timer [data-countdown-output] { font-size:64px; } }
 @media (prefers-reduced-motion:reduce) { .liquid-tinted-action { transition:none; } .liquid-tinted-action:active { scale:1; } }
 @media (forced-colors:active) { .liquid-composer:has(textarea:focus-visible) { outline:2px solid Highlight; } }
-/* Contact arrives quickly; the existing resting transition owns the release. */
+/* Release settles like a soft spring: a small overshoot past rest, then still.
+   The second declaration is ignored where linear() is unsupported. */
+.liquid-action.surface, .liquid-circle, .liquid-focus, .liquid-tinted-action {
+  transition-duration:480ms;
+  transition-timing-function:var(--lc-ease);
+  transition-timing-function:linear(0, .19 5%, .58 12%, .89 19%, 1.06 26%, 1.12 33%, 1.11 40%, 1.06 49%, 1.01 59%, .99 70%, 1);
+}
+/* Contact arrives quickly and without overshoot. */
 .liquid-action.surface:is(:active,[data-surface-pressed]),
 .liquid-circle:is(:active,[data-surface-pressed]),
 .liquid-focus:is(:active,[data-surface-pressed]),
-.liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { transition-duration:85ms; }
+.liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { transition-duration:85ms; transition-timing-function:var(--lc-ease); }
 @media (prefers-reduced-motion:reduce) {
   .liquid-action.surface:is(:active,[data-surface-pressed]),
   .liquid-circle:is(:active,[data-surface-pressed]),
