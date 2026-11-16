@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liquid — Moving to the homepage</title>
+  <script>
+    // Preserve old study anchors and renderer options, including static subpaths.
+    const destination = new URL(location.href);
+    destination.pathname = destination.pathname.replace(/\/studies(?:\/index\.html)?\/?$/, '/');
+    location.replace(destination.href);
+  </script>
+</head>
+<body><p>The material studies are now the <a href="../">Liquid homepage</a>.</p></body>
+</html>

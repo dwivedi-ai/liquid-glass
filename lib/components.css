@@ -1,0 +1,170 @@
+/* Reusable component geometry. Materials are supplied by surface.css / createSurfaces. */
+:root { --lc-ease: cubic-bezier(.2,.8,.2,1); --lc-focus: #8cbaff; }
+.liquid-icon { display: inline-grid; place-items: center; flex: none; }
+.liquid-icon svg { display: block; width: 24px; height: 24px; }
+.liquid-action { border: 0; background: transparent; color: inherit; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 8px; border-radius: 50%; cursor: pointer; transition: transform 180ms var(--lc-ease), opacity 150ms; }
+@media (hover:hover) { .liquid-action:not(.surface):hover { opacity: .78; } }
+.liquid-action:active { transform: scale(.91); }
+/* Optical buttons keep their transmission on hover. Press compresses the whole
+   lens slightly; the renderer supplies light instead of a filled hover overlay. */
+.liquid-action.surface:is(:active,[data-surface-pressed]) { transform:scale(.96); }
+.liquid-action:focus-visible, .liquid-segments button:focus-visible, .liquid-circle:focus-visible, .liquid-focus:focus-visible { outline: 2px solid var(--lc-focus); outline-offset: 4px; }
+.liquid-action[aria-pressed='true'] { color: #b6dcff; }
+.liquid-player { display: grid; grid-template-columns: 174px minmax(0,1fr); gap: 29px; width: min(710px,100%); border-radius: 40px; padding: 25px; color: white; }
+.liquid-player-art { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 25px; align-self: center; }
+.liquid-player-body { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.liquid-player-title { margin: 0 0 5px; font: inherit; font-size: 29px; font-weight: 600; letter-spacing: -.8px; }
+.liquid-player-artist { margin: 0; font-size: 19px; opacity: .8; }
+.liquid-player-timeline { display: flex; align-items: center; gap: 10px; margin: 23px 0 9px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.liquid-player-timeline input { flex: 1; min-width: 0; height: 26px; appearance: none; background: transparent; cursor: pointer; accent-color: white; }
+.liquid-player-timeline input::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; background: linear-gradient(to right, #fff var(--player-progress,0%), #ffffff65 var(--player-progress,0%)); }
+.liquid-player-timeline input::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border-radius: 50%; background: white; margin-top: -5px; box-shadow: 0 1px 2px #0002; }
+.liquid-player-timeline input::-moz-range-track { height: 5px; border-radius: 5px; background: #ffffff65; }
+.liquid-player-timeline input::-moz-range-progress { height: 5px; background: white; }
+.liquid-player-timeline input::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: white; }
+.liquid-player-controls { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.liquid-player-controls .liquid-action .liquid-icon svg { width: 25px; height: 25px; }
+.liquid-player-controls [data-player-play] .liquid-icon svg { width: 38px; height: 38px; }
+.liquid-player [data-player-pause-icon], .liquid-player[data-playing='true'] [data-player-play-icon] { display: none; }
+.liquid-player[data-playing='true'] [data-player-pause-icon] { display: inline-grid; }
+.liquid-command { display: flex; align-items: center; gap: 8px; height: 78px; padding: 10px 17px; border-radius: 99px; min-width: 0; }
+.liquid-command input { flex: 1; width: 0; min-width: 0; color: inherit; border: 0; background: transparent; font: inherit; font-size: 20px; outline: 0; padding: 10px 4px; }
+.liquid-command input::placeholder { color: inherit; opacity: .58; }
+/* Text entry uses its native caret. Neither the input nor its optical parent
+   gets a second CSS perimeter. Buttons retain their keyboard focus treatment. */
+.liquid-command input:focus-visible { outline:none; }
+.liquid-command.surface { box-shadow:none; }
+@media (forced-colors:active) { .liquid-command:has(input:focus-visible) { outline:2px solid Highlight; } }
+.liquid-command .liquid-action .liquid-icon svg { width: 28px; height: 28px; }
+.liquid-circle { display: grid; place-items: center; width: var(--lc-circle-size,104px); height: var(--lc-circle-size,104px); padding: 0; border-radius: 50%; color: white; cursor: pointer; transition: scale 220ms var(--lc-ease); }
+.liquid-circle .liquid-icon svg { width: 40px; height: 40px; stroke-width: 1.85; }
+.liquid-circle:is(:active,[data-surface-pressed]), .liquid-focus:is(:active,[data-surface-pressed]) { scale: .96; }
+.liquid-circle[aria-pressed='true'] { --surface-tint-lift: .16; }
+.liquid-control-grid { display: grid; grid-template-columns: repeat(2, var(--lc-circle-size,104px)); gap: 18px; justify-content: center; }
+.liquid-focus { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-start; gap: 10px; border-radius: 99px; height: var(--lc-circle-size,104px); padding: 13px 16px; color: white; font: inherit; font-size: 25px; font-weight: 500; cursor: pointer; transition: scale 220ms var(--lc-ease); }
+.liquid-focus .focus-symbol { display: grid; place-items: center; width: 63px; height: 63px; background: #ffffff16; border-radius: 50%; }
+.liquid-focus .focus-symbol svg { width: 42px; height: 42px; }
+.liquid-focus > .liquid-icon:last-child svg { width: 17px; opacity: .7; }
+.liquid-notice { position: relative; border-radius: 28px; padding: 17px 20px; color: white; }
+.liquid-notice-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; }
+.liquid-notice-head time { margin-left: auto; opacity: .75; font-variant-numeric: tabular-nums; }
+.liquid-unread-dot { width: 5px; height: 5px; background: #f26b70; border-radius: 50%; }
+.liquid-notice-body { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.liquid-token { display: grid; place-items: center; position: relative; width: 43px; height: 43px; flex: none; border-radius: 50%; color: #222; background: #f1f1f1; font-size: 28px; font-weight: 600; }
+.liquid-token .transaction-direction { position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; border-radius: 50%; background: #181818; color: white; display: grid; place-items: center; z-index: 1; }
+.liquid-token .transaction-direction svg { width: 12px; height: 12px; }
+.liquid-notice-name { min-width: 0; font-size: 15px; }
+.liquid-notice-name small { display: block; font-size: 12px; opacity: .68; margin-top: 5px; }
+.liquid-notice-value { text-align: right; margin-left: auto; white-space: nowrap; font-size: 21px; letter-spacing: -.5px; }
+.liquid-notice-value small { display: block; font-size: 11px; opacity: .75; margin-top: 5px; letter-spacing: 0; }
+.liquid-notice:has(.liquid-notice-dismiss) .liquid-notice-head { padding-right: 30px; }
+.liquid-notice-dismiss { position: absolute !important; top: 6px; right: 7px; width: 36px; min-width: 36px; min-height: 36px; opacity: 0; }
+.liquid-notice:hover .liquid-notice-dismiss, .liquid-notice:focus-within .liquid-notice-dismiss { opacity: .7; }
+.liquid-notice-dismiss .liquid-icon svg { width: 16px; height: 16px; }
+.liquid-notice[data-status='canceled'] { --surface-fill: 80 15 21; --surface-tint-lift: .07; }
+.liquid-notice[data-status='canceled'] .notice-status { color: #ff8f92; margin-left: 8px; }
+.liquid-segments { display: inline-flex; align-items: stretch; padding: 5px; gap: 2px; border-radius: 99px; position: relative; }
+.liquid-segments button { position: relative; z-index: 2; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; padding: 12px 22px; border-radius: 99px; cursor: pointer; transition: color 180ms; }
+.liquid-segments button[aria-pressed='true'] { color: #222; }
+.liquid-segments > .liquid-segment-indicator { position: absolute !important; top: 5px; bottom: 5px; left: 0; width: var(--segment-width,0px); transform: translateX(var(--segment-x,0px)); border-radius: 99px; background: #fff; z-index: 1; transition: transform 320ms var(--lc-ease), width 320ms var(--lc-ease); pointer-events: none; }
+@media (max-width:600px) {
+  .liquid-player { grid-template-columns: 86px minmax(0,1fr); gap: 17px; border-radius: 28px; padding: 18px; }
+  .liquid-player-art { border-radius: 16px; }
+  .liquid-player-title { font-size: 22px; }
+  .liquid-player-artist { font-size: 14px; }
+  .liquid-player-timeline { margin-top: 14px; gap: 6px; font-size: 10px; }
+  .liquid-player-controls .liquid-action { min-width: 30px; width: 30px; padding: 5px; }
+  .liquid-player-controls .liquid-action .liquid-icon svg { width: 19px; height: 19px; }
+  .liquid-player-controls [data-player-play] .liquid-icon svg { width: 28px; height: 28px; }
+  .liquid-command { height: 66px; padding: 8px 10px; gap: 0; }
+  .liquid-command input { font-size: 17px; }
+  .liquid-command .liquid-action { min-width: 36px; width: 36px; padding: 6px; }
+  .liquid-command .liquid-action .liquid-icon svg { width: 24px; height: 24px; }
+  .liquid-notice { padding: 14px 15px; border-radius: 24px; }
+  .liquid-notice-body { gap: 10px; }
+  .liquid-notice-value { font-size: 17px; }
+  .liquid-notice-value small { font-size: 10px; }
+  .liquid-notice-name { font-size: 13px; }
+  .liquid-notice-name small { font-size: 10px; }
+  .liquid-notice-dismiss { top: 4px; right: 3px; opacity: .55; }
+  .liquid-notice:has(.liquid-notice-dismiss) .liquid-notice-head { padding-right: 22px; }
+  .liquid-segments button { padding: 11px 17px; font-size: 12px; }
+}
+@media (prefers-reduced-motion:reduce) { .liquid-action,.liquid-circle,.liquid-focus,.liquid-segments > .liquid-segment-indicator { transition:none; } .liquid-circle:active,.liquid-focus:active,.liquid-action:active { transform:none; scale:1; } }
+/* At narrow phone widths, transport and values get their own row instead of
+   squeezing native controls or allowing financial values to overlap names. */
+@media (max-width:380px) {
+  .liquid-player-body { display:contents; }
+  .liquid-player-body > * { position:relative; z-index:1; }
+  .liquid-player-art { grid-row:1 / span 2; }
+  .liquid-player-title { align-self:end; margin:0; font-size:20px; }
+  .liquid-player-artist { align-self:start; font-size:12px; }
+  .liquid-player-timeline,.liquid-player-controls { grid-column:1 / -1; }
+  .liquid-player-timeline { margin:4px 0 0; }
+  .liquid-player-controls .liquid-action { min-width:38px; }
+  .liquid-notice { min-width:0; }
+  .liquid-notice-body { display:grid; grid-template-columns:33px minmax(0,1fr); gap:8px 10px; }
+  .liquid-token { width:33px; height:33px; font-size:24px; grid-row:1 / span 2; align-self:start; }
+  .liquid-notice-value { grid-column:2; margin-left:0; text-align:left; font-size:16px; }
+}
+
+/* Compact app compositions: one optical parent, ordinary foreground controls. */
+.liquid-tinted-action { min-height:60px; min-width:175px; padding:12px 28px; border-radius:99px; display:inline-flex; align-items:center; justify-content:center; gap:9px; font:inherit; font-size:23px; font-weight:600; cursor:pointer; transition:scale 180ms var(--lc-ease); }
+.liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { scale:.97; }
+.liquid-tinted-action.surface { box-shadow:none; }
+.liquid-tinted-action:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.liquid-composer { width:min(720px,100%); padding:25px; border-radius:36px; }
+/* The renderer owns this surface's edge. Do not add a second CSS perimeter or
+   an elevation shadow to the optical silhouette. Text entry uses its caret;
+   the individual action buttons retain their keyboard focus indicators. */
+.liquid-composer.surface { box-shadow:none; }
+.liquid-composer textarea { display:block; width:100%; min-height:98px; max-height:200px; resize:none; background:transparent; color:inherit; border:0; padding:0; font:inherit; font-size:24px; line-height:1.4; }
+.liquid-composer textarea::placeholder { color:inherit; opacity:.58; }
+.liquid-composer textarea:focus-visible { outline:none; }
+.composer-actions { display:flex; align-items:center; gap:15px; margin-top:20px; }
+.composer-attach { background:#ffffff24; width:47px; height:47px; }
+.liquid-inline-action { display:inline-flex; gap:9px; align-items:center; min-height:47px; padding:10px 20px; border-radius:99px; border:0; background:#ffffff35; color:inherit; font:inherit; font-size:17px; cursor:pointer; }
+.liquid-inline-action[aria-pressed='true'] { background:linear-gradient(135deg,#006cb6f2,#0873bbf2); color:white; }
+.composer-send { margin-left:auto; width:44px; height:44px; flex:0 0 44px; padding:0; border-radius:50%; }
+.composer-send.surface { background:transparent; box-shadow:none; --surface-fill:112 170 201; --surface-tint-lift:.02; color:#315b70; }
+.composer-filename { display:block; font-size:12px; margin-top:15px; overflow-wrap:anywhere; }
+.liquid-editor { width:350px; max-width:calc(100% - 48px); padding:17px 20px 14px; border-radius:28px; }
+.liquid-adjustment { padding:18px 2px 8px; }
+.liquid-adjustment > div { display:flex; justify-content:space-between; font-size:12px; margin-bottom:9px; }
+.liquid-range { width:100%; height:28px; margin:0; appearance:none; background:transparent; accent-color:white; cursor:pointer; }
+.liquid-range::-webkit-slider-runnable-track { height:4px; border-radius:4px; background:#ffffff60; }
+.liquid-range::-webkit-slider-thumb { appearance:none; width:19px; height:19px; border-radius:50%; background:white; margin-top:-7.5px; box-shadow:0 1px 3px #0002; }
+.liquid-range::-moz-range-track { height:4px; border-radius:4px; background:#ffffff60; }
+.liquid-range::-moz-range-thumb { width:19px; height:19px; border:0; border-radius:50%; background:white; }
+.liquid-timer { width:310px; max-width:calc(100% - 48px); border-radius:38px; padding:28px 26px 20px; text-align:center; }
+.liquid-timer [data-countdown-output] { display:block; font-size:72px; line-height:1.2; letter-spacing:-3px; font-weight:300; font-variant-numeric:tabular-nums; margin:20px 0; }
+.timer-eyebrow { font-size:9px; letter-spacing:1.8px; opacity:.65; }
+.timer-progress { height:3px; background:#252a3310; border-radius:3px; overflow:hidden; }
+.timer-progress > span { display:block; height:100%; width:100%; background:#536969; transform:scaleX(var(--countdown-progress,0)); transform-origin:left; }
+.timer-actions { display:flex; justify-content:center; align-items:center; gap:24px; margin:18px 0; }
+.timer-toggle { display:grid; place-items:center; background:#3e514d; color:white; width:56px; height:56px; border-radius:50%; border:0; cursor:pointer; }
+.timer-toggle .liquid-icon svg { width:28px; height:28px; }
+.timer-pause,.liquid-timer[data-running='true'] .timer-play { display:none; }
+.liquid-timer[data-running='true'] .timer-pause { display:inline-grid; }
+.timer-balance { width:44px; }
+.liquid-route-card { width:310px; padding:25px; border-radius:32px; }
+.liquid-route-card h3 { font-size:25px; font-weight:500; letter-spacing:-.7px; margin:12px 0 22px; }
+.route-eyebrow { font-size:9px; letter-spacing:1.7px; color:#53665a; }
+.route-estimate { display:flex; align-items:baseline; gap:13px; }
+.route-estimate strong { font-size:31px; font-weight:500; letter-spacing:-1px; }
+.route-estimate span,.liquid-route-card > p { font-size:13px; color:#57625e; }
+.route-start { display:flex; align-items:center; justify-content:space-between; width:100%; border:0; background:#3e5c4c; color:white; border-radius:99px; padding:12px 17px; font:inherit; font-size:13px; cursor:pointer; margin-top:18px; }
+@media (max-width:600px) { .liquid-composer { padding:20px; border-radius:29px; } .liquid-composer textarea { font-size:21px; min-height:83px; } .composer-actions { gap:10px; } .liquid-inline-action { padding:10px 14px; font-size:15px; } .liquid-timer [data-countdown-output] { font-size:64px; } }
+@media (prefers-reduced-motion:reduce) { .liquid-tinted-action { transition:none; } .liquid-tinted-action:active { scale:1; } }
+@media (forced-colors:active) { .liquid-composer:has(textarea:focus-visible) { outline:2px solid Highlight; } }
+/* Contact arrives quickly; the existing resting transition owns the release. */
+.liquid-action.surface:is(:active,[data-surface-pressed]),
+.liquid-circle:is(:active,[data-surface-pressed]),
+.liquid-focus:is(:active,[data-surface-pressed]),
+.liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { transition-duration:85ms; }
+@media (prefers-reduced-motion:reduce) {
+  .liquid-action.surface:is(:active,[data-surface-pressed]),
+  .liquid-circle:is(:active,[data-surface-pressed]),
+  .liquid-focus:is(:active,[data-surface-pressed]),
+  .liquid-tinted-action:is(:active,[data-surface-pressed]):not(:disabled) { transform:none; scale:1; transition-duration:0s; }
+}

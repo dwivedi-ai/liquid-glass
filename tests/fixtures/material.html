@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Material reference fixture</title>
+  <link rel="stylesheet" href="../../lib/glass.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        17px -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+      background: #f5f6f8;
+    }
+    #scene {
+      height: 300px;
+      position: relative;
+      overflow: hidden;
+      background: #f5f6f8;
+    }
+    .background {
+      position: absolute;
+      inset: 0;
+    }
+    .type {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 118px;
+      font-weight: 650;
+      color: #bec7d6;
+      letter-spacing: -5px;
+      line-height: 1;
+    }
+    .bar {
+      position: absolute;
+      left: 40.25px;
+      top: 70.25px;
+      width: 520.5px;
+      height: 60.5px;
+      display: flex;
+      align-items: center;
+      padding: 8px 18px;
+      gap: 24px;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: -1px;
+      font-size: 24px;
+      margin-right: auto;
+    }
+    .bar button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      min-height: 44px;
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .bar button:first-of-type {
+      background: #80889922;
+    }
+    .note {
+      position: absolute;
+      bottom: 16px;
+      left: 40px;
+      font-size: 12px;
+      color: #697280;
+    }
+    .bg-dark {
+      background: #20252e !important;
+    }
+    .bg-gray {
+      background: #808080 !important;
+    }
+    .bg-white {
+      background: white !important;
+    }
+    .bg-split {
+      background: linear-gradient(#20252e 0 108px, #f4f5f7 108px) !important;
+    }
+    .bg-spectrum {
+      background: linear-gradient(100deg, #627ed2, #aa7ac3, #d49c91) !important;
+    }
+    .bg-dark .type {
+      color: #333d4d;
+    }
+    .bg-white .type {
+      color: #181e28;
+    }
+    .bg-split .type {
+      color: #6a7180;
+    }
+  </style>
+  <div id="scene">
+    <div class="background">
+      <div class="type" hidden>Words behind<br />the material.</div>
+    </div>
+    <nav class="bar" data-glass="regular" aria-label="Fixture">
+      <span class="brand">liquid.</span><button>Material</button><button>Components</button
+      ><button>Build</button>
+    </nav>
+    <span class="note"></span>
+  </div>
+  <script type="module">
+    import { createGlass } from '../../lib/glass.js';
+    const params = new URLSearchParams(location.search),
+      name = params.get('scene') || 'white',
+      dark = params.get('appearance') === 'dark';
+    const scene = document.querySelector('#scene'),
+      bar = document.querySelector('.bar');
+    scene.className = 'bg-' + name;
+    if (params.get('text') === '1') document.querySelector('.type').hidden = false;
+    if (params.get('fractional') === '0') {
+      bar.style.width = '520px';
+      bar.style.height = '60px';
+      bar.style.left = '40px';
+      bar.style.top = '70px';
+    }
+    const manager = createGlass({
+      sampleBackdrop: () => ({
+        luminance: dark ? 0.045 : 0.85,
+        density: params.get('text') === '1' ? 1 : 0,
+        color: dark ? [32, 37, 46] : [235, 238, 244],
+      }),
+    });
+    manager.scan();
+    manager.setPreferences({ motion: true });
+    document.querySelector('.note').textContent =
+      `${name} · ${dark ? 'dark' : 'light'} · DPR ${devicePixelRatio}`;
+    window.fixture = { manager, bar, ready: true };
+  </script>
+</html>

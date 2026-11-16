@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Surface optical fixture</title>
+<link rel="stylesheet" href="../../lib/surface.css">
+<style>
+body { margin:0; background:#e3e8ef; font-family:Arial; }
+.scene { position:relative; width:800px; height:500px; background:repeating-linear-gradient(117deg,#476f9e 0px,#476f9e 12px,#e4c2ad 12px,#e4c2ad 36px); }
+.lens { position:absolute; top:100px; left:120px; width:480px; height:180px; border-radius:35px; }
+.label { position:relative; margin:75px 0 0; text-align:center; font-size:22px; color:#102030; }
+</style>
+<div class="scene"><div class="lens" data-surface="composer"><p class="label">Sharp foreground</p></div></div>
+<script type="module">
+import {createSurfaces} from '../../lib/surface.js';
+window.surfaces=createSurfaces();
+</script></html>

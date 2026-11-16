@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+# Historical local exports are reproducible; retain the current download only.
+assets/*.tgz
+!assets/ankit-liquid-glass-0.6.6.tgz

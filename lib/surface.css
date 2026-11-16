@@ -1,0 +1,42 @@
+/* Application glass. Foreground and material have separate rendering planes. */
+.surface {
+  position: relative;
+  --surface-fill: 255 255 255;
+  --surface-x: 50%;
+  --surface-y: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: 0 1px 3px rgb(35 43 60 / .045), 0 8px 28px -12px rgb(35 43 60 / .13);
+}
+.surface > :not(.surface-optics) { position: relative; z-index: 1; }
+.surface-optics { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.surface-optics > * { position: absolute; inset: 0; border-radius: inherit; }
+.surface-base { backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); -webkit-backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); }
+.surface-warp { opacity: 0; transition: opacity 140ms; }
+[data-surface-ready] > .surface-optics > .surface-warp { backdrop-filter: var(--surface-filter); opacity: 1; }
+.surface-tint { background: linear-gradient(145deg, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + var(--surface-tint-lift, .14))), rgb(var(--surface-fill) / var(--surface-tint, .2)) 48%, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + .04))); }
+.surface-reflection { width: 100%; height: 100%; opacity: var(--surface-reflection-opacity, 1); }
+.surface-touch { background: radial-gradient(ellipse at var(--surface-x) var(--surface-y), rgb(255 255 255 / .2), transparent 65%); opacity: 0; transition: opacity 280ms; }
+[data-surface-pressed] > .surface-optics > .surface-touch { opacity: 1; transition-duration: 70ms; }
+.surface-definitions { position: absolute; pointer-events: none; }
+[data-theme='dark'] .surface { --surface-fill: 25 29 38; box-shadow: 0 1px 3px rgb(0 0 0 / .08), 0 9px 26px -13px rgb(0 0 0 / .3); }
+[data-theme='dark'] .surface-reflection { opacity: var(--surface-reflection-opacity, .45); }
+.surface[data-surface-appearance='dark'] { --surface-fill: 16 21 31; color: #fff; }
+.surface[data-surface-appearance='light'] { --surface-fill: 255 255 255; color: #222831; }
+.surface[data-surface='media'], .surface[data-surface='lens'] { --surface-tint-lift: .035; }
+@media (prefers-reduced-transparency: reduce) {
+  .surface > .surface-optics > .surface-base,
+  .surface > .surface-optics > .surface-warp { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .surface .surface-tint { background: rgb(var(--surface-fill)); }
+}
+@media (prefers-contrast: more) {
+  .surface { outline: 1px solid currentColor; }
+  .surface .surface-tint { background: rgb(var(--surface-fill)); }
+}
+@media (forced-colors: active) {
+  .surface { background: Canvas; border: 1px solid CanvasText; }
+  .surface-optics { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface-warp, .surface-touch { transition: none; }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Backdrop recovery fixture</title>
+<style>
+  .stage { position: relative; width: 320px; height: 180px; }
+  .content { background: #d6e5f6; }
+</style>
+<h1>Backdrop recovery fixture</h1>
+<pre id="result">Running</pre>
+<script type="module">
+  // Fault injection validates cleanup; this is not a rendering-fidelity fixture.
+  import { createDOMBackdrop, supportsDOMBackdrop } from '/lib/backdrop.js';
+  const results = [];
+  function check(condition, message) {
+    if (!condition) throw Error(message);
+    results.push(message);
+  }
+  function fixture(withStyle = true) {
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    const before = document.createElement('span');
+    const content = document.createElement('div');
+    content.className = 'content';
+    content.textContent = 'Decorative content';
+    const after = document.createElement('span');
+    if (withStyle) {
+      content.style.setProperty('width', '73%', 'important');
+      content.style.height = '90px';
+      content.setAttribute('drawable', 'original');
+    }
+    stage.append(before, content, after);
+    document.body.append(stage);
+    let updates = 0;
+    const adapter = createDOMBackdrop(content, { onUpdate: () => updates++ });
+    return { stage, before, content, after, adapter, updates: () => updates };
+  }
+  try {
+    check(supportsDOMBackdrop(), 'HTML-in-Canvas API available');
+    for (const failure of ['draw', 'readback', 'request']) {
+      const f = fixture();
+      const sentinel = new DOMException(`${failure} failure`, 'SecurityError');
+      // Simulate adapter-owned sizing and unrelated mutations by the host.
+      f.content.style.width = '320px';
+      f.content.style.height = '180px';
+      f.content.style.color = 'rgb(1, 2, 3)';
+      f.content.style.setProperty('--host-state', 'retained');
+      const prototype = CanvasRenderingContext2D.prototype;
+      const originalReadback = prototype.getImageData;
+      try {
+        const context = f.adapter.canvas.getContext('2d');
+        if (failure === 'request') {
+          f.adapter.canvas.requestPaint = () => { throw sentinel; };
+          f.adapter.refresh();
+        } else {
+          // Bypass native draw timing only in the injected readback-failure case.
+          context.drawElementImage = () => {
+            if (failure === 'draw') throw sentinel;
+          };
+          if (failure === 'readback') prototype.getImageData = () => { throw sentinel; };
+          f.adapter.canvas.dispatchEvent(new Event('paint'));
+        }
+      } finally {
+        prototype.getImageData = originalReadback;
+      }
+      check(f.content.parentNode === f.stage && f.content.previousSibling === f.before &&
+        f.content.nextSibling === f.after, `${failure}: original DOM order restored`);
+      check(!f.adapter.canvas.isConnected && !f.adapter.ready &&
+        f.adapter.sample(f.stage.getBoundingClientRect()) === null &&
+        f.adapter.error === sentinel, `${failure}: disabled sampler retains error`);
+      check(f.content.style.width === '73%' && f.content.style.height === '90px' &&
+        f.content.style.getPropertyPriority('width') === 'important' &&
+        f.content.getAttribute('drawable') === 'original', `${failure}: owned attributes restored`);
+      check(f.content.style.color === 'rgb(1, 2, 3)' &&
+        f.content.style.getPropertyValue('--host-state') === 'retained',
+        `${failure}: unrelated host styles preserved`);
+      f.adapter.refresh();
+      f.adapter.destroy();
+      f.adapter.destroy();
+      f.adapter.canvas.dispatchEvent(new Event('paint'));
+      await new Promise(resolve => setTimeout(resolve, 30));
+      check(f.updates() === 1 && f.content.style.width === '73%',
+        `${failure}: teardown and queued callbacks are inert`);
+      f.stage.remove();
+    }
+    const normal = fixture(false);
+    normal.content.style.width = '320px';
+    normal.content.style.height = '180px';
+    normal.content.style.opacity = '0.8';
+    normal.adapter.destroy();
+    check(normal.content.parentNode === normal.stage && !normal.content.hasAttribute('drawable') &&
+      !normal.content.style.width && !normal.content.style.height &&
+      normal.content.style.opacity === '0.8', 'normal teardown preserves new host styles');
+    check(!normal.adapter.ready && normal.adapter.error === null,
+      'normal teardown clears readiness without inventing an error');
+    normal.stage.remove();
+    const empty = fixture(false);
+    empty.adapter.destroy();
+    check(!empty.content.hasAttribute('style'), 'no empty style attribute left after teardown');
+    empty.stage.remove();
+    document.querySelector('#result').textContent = `PASS ${results.length}\n${results.join('\n')}`;
+    document.documentElement.dataset.result = 'pass';
+  } catch (error) {
+    document.querySelector('#result').textContent = `FAIL ${error.stack}\n${results.join('\n')}`;
+    document.documentElement.dataset.result = 'fail';
+  }
+</script>
+</html>

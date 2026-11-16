@@ -1,0 +1,101 @@
+/* A range thumb is a quiet white control, temporarily lifting into material. */
+.lg-range[data-lg-range] > .lg-range-thumb {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  left: calc((100% - 34px) * var(--lg-fraction, 0.5));
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  outline: none;
+  box-shadow:
+    0 0.5px 1px rgb(0 0 0 / 0.14),
+    0 2px 5px rgb(0 0 0 / 0.12);
+  scale: 1;
+  transform: none;
+  transition: none;
+}
+.lg-range[data-lg-range] > .lg-range-thumb > .lg-range-material {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  visibility: hidden;
+  pointer-events: none;
+  scale: 1;
+  transition: none;
+}
+.lg-range[data-lg-range][data-lg-range-adjusting] > .lg-range-thumb {
+  background: transparent;
+  scale: 1;
+}
+.lg-range[data-lg-range][data-lg-range-adjusting] .lg-range-material {
+  visibility: visible;
+}
+/* Preserve the white control's visual identity even when its source is dark.
+   Protection belongs inside the lens, not in a second ring around the thumb. */
+.lg-range[data-lg-range]
+  .lg-range-material:not([data-lg-transparency='reduce']):not([data-lg-contrast='more'])
+  .lg-lens {
+  background: rgb(255 255 255 / 0.8);
+}
+.lg-range[data-lg-range] .lg-range-material .lg-light {
+  opacity: 0.2;
+}
+.lg-range[data-lg-range] .lg-range-material .lg-optic::before,
+.lg-range[data-lg-range] .lg-range-material .lg-optic::after {
+  box-shadow: none;
+  background: none;
+}
+.lg-range[data-lg-range][data-lg-range-adjusting]:has(
+    .lg-range-material[data-lg-transparency='reduce']
+  )
+  > .lg-range-thumb,
+.lg-range[data-lg-range][data-lg-range-adjusting]:has(.lg-range-material[data-lg-contrast='more'])
+  > .lg-range-thumb {
+  background: #fff;
+}
+.lg-range[data-lg-range]
+  .lg-range-material:is([data-lg-transparency='reduce'], [data-lg-contrast='more']) {
+  visibility: hidden;
+}
+.lg-range[data-lg-range]:has(.lg-range-material[data-lg-contrast='more']) > .lg-range-thumb {
+  border: 1px solid #111;
+}
+/* Range inputs can retain :focus-visible after pointer interaction in some
+   browsers. The controller tracks keyboard input explicitly to avoid a ring. */
+.lg-range[data-lg-range]:has(input:focus-visible) > .lg-range-thumb {
+  outline: none;
+}
+.lg-range[data-lg-range][data-lg-range-keyboard] > .lg-range-thumb {
+  outline: 1.5px solid var(--lg-focus-color, #66768d);
+  outline-offset: 3px;
+}
+.lg-range[data-lg-range] input:focus,
+.lg-range[data-lg-range] input:focus-visible {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .lg-range[data-lg-range] > .lg-range-thumb {
+    display: none;
+  }
+  .lg-range[data-lg-range] input {
+    appearance: auto;
+  }
+  .lg-range[data-lg-range] input::-webkit-slider-thumb {
+    appearance: auto;
+    background: ButtonText;
+  }
+  .lg-range[data-lg-range] input::-moz-range-thumb {
+    background: ButtonText;
+    border: 1px solid ButtonText;
+  }
+  .lg-range[data-lg-range] input:focus-visible {
+    outline: 1.5px solid Highlight;
+    outline-offset: 2px;
+  }
+}

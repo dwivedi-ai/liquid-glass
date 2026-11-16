@@ -1,0 +1,70 @@
+/* The material morphs independently; menu typography never scales. */
+.lg-menu[data-lg-menu] {
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: none;
+  isolation: auto;
+}
+.lg-menu[data-lg-menu] > .lg-menu-material {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: color 180ms;
+  border-radius: var(--lg-radius, 26px);
+}
+.lg-menu[data-lg-menu] > .lg-menu-content {
+  position: relative;
+  z-index: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* Pointer feedback belongs to the shared optical surface. Only keyboard
+ * navigation needs a persistent row selection; neither state adds a pill. */
+.lg-menu[data-lg-menu] [role='menuitem'] {
+  opacity: 0.86;
+  transition: opacity 100ms ease;
+}
+.lg-menu[data-lg-menu] [role='menuitem']:is(:hover, :focus) {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  opacity: 1;
+}
+.lg-menu[data-lg-menu][data-lg-menu-input='keyboard'] [role='menuitem']:focus {
+  background: rgb(128 128 128 / 0.1);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.lg-menu[data-lg-menu][data-lg-contrast='more'] [role='menuitem'] {
+  opacity: 1;
+}
+.lg-menu[data-lg-menu][data-lg-contrast='more'] [role='menuitem']:focus {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.lg-menu-content {
+  scrollbar-color: rgb(128 128 128 / 0.38) transparent;
+}
+.lg-menu-content::-webkit-scrollbar {
+  width: 4px;
+}
+.lg-menu-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.lg-menu-content::-webkit-scrollbar-thumb {
+  background: rgb(128 128 128 / 0.38);
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-menu[data-lg-menu] [role='menuitem'] {
+    transition: none;
+  }
+}
+.lg-menu[data-lg-motion='reduce'] [role='menuitem'] {
+  transition: none;
+}

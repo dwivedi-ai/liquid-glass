@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "file": "cobalt-flow.png",
+      "prompt": "Use case: stylized-concept. Asset type: original full-bleed website wallpaper behind a live glass music-player component. Create a premium, extremely polished macro 3D render of flowing COBALT BLUE LIQUID CHROME. Landscape 4:3 composition, high resolution. Sweeping diagonal fluid ribbons and smooth molten-metal folds run from bottom-left to top-right, with a few broad navy valleys, electric cobalt expanses, razor-crisp silver-white reflections and icy cyan highlights. Mix broad smooth regions with richly structured reflective edges, so a transparent lens placed over this wallpaper will visibly bend the reflective lines. This is a completely original abstract composition, only the visual material concept is inspired by blue liquid-metal interface wallpapers. Fill the entire frame, edge to edge. No UI, no panels, no cards, no music controls, no text, no symbols, no logos, no album art, no watermark, no device mockup. Avoid sandy or gritty texture, tiny noisy wrinkles, plastic matte gradients, rainbow colors, neon glow, or an identifiable object. It must look like smooth reflective sculpted cobalt metal with luxurious real specular detail."
+    },
+    {
+      "file": "crimson-canopy.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: original portrait wallpaper behind live translucent phone control-center buttons. Primary request: a richly detailed, sunlit photograph looking upward through tropical crimson leaves and pale textured tree trunks toward a vivid clear cobalt-blue sky. Composition: portrait 4:5, low-angle close view; a rough pale gray ivory trunk rises along the right third and a thinner curved trunk diagonally crosses the middle. Large elongated burgundy and ruby-red tropical leaves with translucent scarlet sunlit edges frame the top-left, left side, and bottom, leaving blue sky windows through the center. Leaf veins and bark texture look real and photographic, crisp enough to visibly refract behind glass UI. Use bright daylight, deep clear blue sky, dramatic red-versus-blue color contrast, natural shadows and no artificial neon. Make an original composition rather than copying an existing photograph. Edge-to-edge photograph only. NO user interface, no controls, no buttons, no text, no symbols, no watermark, no phone frame, no people. Keep the center varied between red leaves and blue sky so glass controls have color to sample; no broad empty gradient."
+    }
+  ]
+}
