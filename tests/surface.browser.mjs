@@ -33,5 +33,44 @@ await suite('surface', async ({ page, origin, check, pass, shot }) => {
   await shot('geometry-contract');
   await page.evaluate(`square.style.display='none';lab.surfaces.refresh();square.style.display='';square.style.width='0px';lab.surfaces.refresh();square.style.width='300.4px';square.style.height='159.6px';lab.settle()`);
   await check(`Math.abs(square.handle.geometry.width-300.4)<.02 && square.querySelector('canvas').width===Math.ceil(300.4*square.handle.geometry.scale)`, 'hidden, zero-size and fractional layouts rebuild to the final geometry');
+
+  // --- Parameter contract -------------------------------------------------
+  // Regression: NaN reached CSS as "NaNpx", which invalidated backdrop-filter and
+  // removed the material; the SVG filter region became NaN as well.
+  await page.navigate(lab);
+  await page.evaluate(`window.lens=lab.add();window.warnings=[];console.warn=(...a)=>warnings.push(a.join(' '));lens.handle.configure({material:{shoulder:NaN,displacement:Infinity,blur:NaN,tint:NaN,dispersion:'x',lighting:{edgeColor:'#fff',highlightStrength:NaN}}});lab.settle()`);
+  await check(`lens.style.getPropertyValue('--surface-blur')==='2px' && lens.style.getPropertyValue('--surface-tint')==='0.2' && getComputedStyle(lens.querySelector('.surface-base')).backdropFilter.includes('blur(2px)')`, 'non-finite material values fall back to the preset; diffusion and tint survive');
+  await check(`[...document.querySelectorAll('.surface-definitions filter')].every(f=>[...f.attributes].every(a=>!/NaN|Infinity/.test(a.value)) && [...f.querySelectorAll('*')].every(n=>[...n.attributes].every(a=>!/NaN|Infinity/.test(a.value))))`, 'no non-finite number reaches the SVG filter');
+  await check(`warnings.length===7 && warnings.every(w=>w.includes('[liquid-glass]'))`, 'each rejected field is reported once');
+  await page.evaluate(`lens.handle.configure({material:{shoulder:NaN}});lens.handle.configure({material:{shoulder:null,displacement:null,blur:null,tint:null,dispersion:null,lighting:null}})`);
+  await check(`warnings.length===7 && lens.handle.geometry.shoulder===19`, 'repeated invalid input does not spam; null restores the preset');
+  // Regression: a partial lighting update replaced the whole lighting object.
+  await page.evaluate(`window.alpha=()=>{const c=lens.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>0&&d[i]<100)dark++;return dark};lens.handle.configure({material:{lighting:{edgeStrength:.7,edgeColor:[28,71,43]}}});window.edgeBefore=alpha();lens.handle.configure({material:{lighting:{highlightStrength:1.2}}});window.edgeAfter=alpha()`);
+  await check(`edgeBefore>1000 && edgeAfter>edgeBefore*.8`, 'a partial lighting update keeps the configured edge absorption');
+  await check(`(()=>{const before=lens.style.getPropertyValue('--surface-filter');lens.handle.configure({material:{lighting:{bounceStrength:1}},appearance:'dark'});const dark=lens.dataset.surfaceAppearance==='dark';lens.handle.configure({appearance:null});return dark&&!lens.hasAttribute('data-surface-appearance')&&before===lens.style.getPropertyValue('--surface-filter')})()`, 'lighting and appearance changes reuse the displacement filter; appearance:null restores the authored state');
+
+  // --- Ownership and lifecycle -------------------------------------------
+  // Regression: a second manager stacked a second set of optical layers on an
+  // element another manager already rendered.
+  await check(`(()=>{const other=lab.createSurfaces();const handle=other.mount(lens);const single=lens.querySelectorAll(':scope > .surface-optics').length===1&&handle===lens.handle;other.unmount(lens);const kept=lens.classList.contains('surface')&&lens.querySelectorAll(':scope > .surface-optics').length===1;other.destroy();return single&&kept&&lens.hasAttribute('data-surface-ready')})()`, 'a second manager neither double-mounts nor tears down a surface it does not own');
+  await check(`(()=>{lens.dataset.surface='composer';const scoped=lab.createSurfaces({root:document.querySelector('#scene')});const ok=lens.querySelectorAll(':scope > .surface-optics').length===1;scoped.destroy();return ok&&lens.querySelectorAll(':scope > .surface-optics').length===1})()`, 'overlapping scan roots leave the first owner in place');
+  await check(`(async()=>{const filters=()=>document.querySelectorAll('.surface-definitions filter').length;const base=filters();for(let round=0;round<30;round++){const el=lab.add({x:10,y:10,width:90+round,height:60});await lab.settle(20);el.handle.destroy();el.remove();}await lab.settle(80);return filters()===base})()`, 'thirty mount/unmount rounds leave no filters behind');
+  await check(`(async()=>{const filters=()=>document.querySelectorAll('.surface-definitions filter').length;const base=filters();const el=lab.add({x:10,y:10,width:120,height:60});await lab.settle(120);const mounted=filters()===base+1;el.remove();await lab.settle(120);const released=filters()===base&&!el.hasAttribute('data-surface-ready');document.querySelector('#scene').append(el);await lab.settle(160);const rebuilt=filters()===base+1&&el.hasAttribute('data-surface-ready');el.handle.destroy();el.remove();return mounted&&released&&rebuilt})()`, 'removing an element without unmounting releases its filter; re-attaching rebuilds it');
+  await check(`(()=>{const m=lab.createSurfaces({root:document.createElement('div')});m.destroy();m.destroy();m.refresh();let threw=false;try{m.mount(document.createElement('div'))}catch{threw=true}return threw})()`, 'a destroyed manager is inert: repeated destroy is safe and mount throws');
+
+  // --- Nested interaction ownership ---------------------------------------
+  await page.navigate(lab);
+  await page.evaluate(`window.outer=lab.add({x:100,y:100,width:500,height:200,radius:40});window.inner=document.createElement('button');inner.style.cssText='position:absolute;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0';outer.append(inner);inner.handle=lab.surfaces.mount(inner,{kind:'lens'});lab.settle()`);
+  await page.mouse('mouseMoved', 450, 130); await page.pause(60);
+  await check(`Math.abs(parseFloat(outer.style.getPropertyValue('--surface-x'))-70)<1`, 'hover lights the outer surface at the pointer');
+  await page.mouse('mouseMoved', 550, 250); await page.pause(60);
+  await check(`outer.style.getPropertyValue('--surface-x')==='50%' && parseFloat(inner.style.getPropertyValue('--surface-x'))===50 && inner.style.getPropertyValue('--surface-y')==='50%'`, 'entering a nested lens returns the outer surface to ambient light');
+  await page.mouse('mousePressed', 550, 250); await page.pause(60);
+  await check(`inner.hasAttribute('data-surface-pressed') && !outer.hasAttribute('data-surface-pressed')`, 'a press belongs to the nearest surface only');
+  await page.mouse('mouseMoved', 300, 150); await page.pause(60);
+  await check(`!inner.hasAttribute('data-surface-pressed') && !outer.hasAttribute('data-surface-pressed')`, 'dragging out cancels the press without pressing the parent');
+  await page.mouse('mouseReleased', 300, 150);
+  await page.mouse('mousePressed', 300, 150); await page.evaluate(`inner.handle.destroy();outer.handle.destroy();`); await page.mouse('mouseReleased', 300, 150);
+  await check(`!outer.hasAttribute('data-surface-pressed') && !outer.classList.contains('surface') && !outer.querySelector('.surface-optics')`, 'unmounting during a press leaves no pressed state or layers');
   // --- end of checks ---
 });
