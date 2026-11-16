@@ -8,8 +8,16 @@
       "types": "./lib/index.d.ts",
       "import": "./lib/glass.js"
     },
+    "./legacy": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/glass.js"
+    },
     "./style.css": "./lib/glass.css",
-    "./optics": "./lib/optics.js",
+    "./legacy.css": "./lib/glass.css",
+    "./optics": {
+      "types": "./lib/optics.d.ts",
+      "import": "./lib/optics.js"
+    },
     "./surface": {
       "types": "./lib/surface.d.ts",
       "import": "./lib/surface.js"
@@ -23,7 +31,8 @@
     "./icons": {
       "types": "./lib/icons.d.ts",
       "import": "./lib/icons.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "lib",
@@ -32,15 +41,21 @@
   ],
   "scripts": {
     "dev": "node server.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "typecheck": "tsc -p tests/types",
     "test": "node --test tests/*.test.js",
-    "check": "node --check lib/range.js && node --check lib/menu.js && node --check lib/profile.js && node --check lib/glass.js && node --check lib/optics.js && node --check lib/backdrop.js && node --check lib/material.js && node --check lib/surface.js && node --check lib/surface-optics.js && node --check chat/chat.js && node --check chat/mark.js && node --check app.js && node --check lib/components.js && node --check lib/icons.js && node --check studies/studies.js && node --check lib/countdown.js && node --check studies/experiments.js",
-    "build": "node scripts/build.mjs"
+    "test:browser": "node tests/run.mjs",
+    "test:legacy": "node tests/run.mjs --legacy",
+    "test:package": "node scripts/verify-package.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "npm run check && npm run typecheck && npm test && npm run build && npm run test:package && npm run test:browser"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "typescript": "^7.0.2"
   },
   "repository": {
     "type": "git",
