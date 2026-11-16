@@ -11,3 +11,6 @@ assets/*.tgz
 
 # Test launcher output (logs, screenshots)
 test-results/
+
+# Reproducible web-side reference captures (node scripts/capture-web-reference.mjs)
+tests/native/captures/
