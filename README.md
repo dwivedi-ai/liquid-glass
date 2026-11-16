@@ -22,8 +22,10 @@ This project is separate from `ankit-site` and `testing`. Nothing is deployed. T
 
 ## Version 0.7: verification, contracts, context and a menu morph
 
-The nine studies are unchanged in appearance (every stage differs from 0.6.6 in
-at most 0.23% of pixels). What changed is the library around them:
+The nine studies keep the accepted material. Each mounted surface is compared
+against 0.6.6 on its own; see `docs/VERIFICATION.md` for the method and for a
+rim regression that an earlier whole-stage comparison missed. What changed is
+the library around them:
 
 - **One command verifies a clean clone:** `npm ci && npm run verify`. The browser
   suites start their own server and scratch Chrome. CI runs the same steps.

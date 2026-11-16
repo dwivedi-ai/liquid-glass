@@ -36,7 +36,21 @@ Evidence: [`evidence/`](evidence/) (before/after captures, contrast report),
 
 Visual baseline: all nine study stages at 1440 px and 390 px were compared
 against the previous renderer after the tile change; at most 0.23% of pixels
-differ, on sub-pixel shoulder samples. The studies suite is unchanged at 58.
+differed. **That comparison was too coarse and hid a visible regression.** The
+tile change painted the rim highlight only in thin strips along the bounding
+box, so the highlight was missing wherever a rounded corner carries it away
+from both edges: a notch in the lit corner of every capsule, circle and panel
+(`evidence/rim-corner-before.png`, `evidence/rim-dismiss-before.png`). A
+whole-stage percentage cannot see a defect a few hundred pixels large.
+
+Fixed by giving each corner a radius-sized block of the reflection band
+(`evidence/rim-corner-after.png`, `evidence/rim-dismiss-after.png`), with a
+surface check that walks the lit corner arc of a capsule, a circle and a panel
+and fails on any gap (alpha 0 at 215–220° before; at least 46/255 after).
+Every mounted surface on the studies page was then clipped and compared with
+0.6.6 individually at 2x: 17 of 22 are within 20 levels on every pixel, and the
+other five differ on at most 0.31% of their pixels, along the refracting
+shoulder over high-contrast media, with no visible difference side by side.
 
 **Not established:** native iOS fidelity (no Mac or device; the Swift fixture is
 still uncompiled), Safari, any phone or real-device performance, any screen

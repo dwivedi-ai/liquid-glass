@@ -72,5 +72,11 @@ await suite('surface', async ({ page, origin, check, pass, shot }) => {
   await page.mouse('mouseReleased', 300, 150);
   await page.mouse('mousePressed', 300, 150); await page.evaluate(`inner.handle.destroy();outer.handle.destroy();`); await page.mouse('mouseReleased', 300, 150);
   await check(`!outer.hasAttribute('data-surface-pressed') && !outer.classList.contains('surface') && !outer.querySelector('.surface-optics')`, 'unmounting during a press leaves no pressed state or layers');
+  // The rim highlight is painted from a perimeter band. It must follow the outline
+  // through rounded corners, where the band is far from both straight edges.
+  await page.navigate(`${origin}/tests/fixtures/surface-lab.html?scene=black`, 500);
+  await page.evaluate(`window.rims=[lab.add({x:40,y:40,width:500,height:78,radius:'999px'}),lab.add({x:40,y:160,width:64,height:64,radius:'50%',kind:'control'}),lab.add({x:40,y:260,width:480,height:180,radius:35})];lab.settle(300)`);
+  const rims = await page.evaluate(`rims.map(el=>{const canvas=el.querySelector('.surface-optics canvas'),g=el.handle.geometry,k=canvas.width/g.width,data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let weakest=255,at=0;for(let deg=185;deg<=265;deg+=5){const a=deg*Math.PI/180,px=Math.round((g.radius+(g.radius-0.9)*Math.cos(a))*k),py=Math.round((g.radius+(g.radius-0.9)*Math.sin(a))*k);let best=0;for(let y=py-1;y<=py+1;y++)for(let x=px-1;x<=px+1;x++)if(x>=0&&y>=0&&x<canvas.width&&y<canvas.height)best=Math.max(best,data[(y*canvas.width+x)*4+3]);if(best<weakest){weakest=best;at=deg;}}return {weakest,at,radius:g.radius}})`);
+  await check(rims.every(rim => rim.weakest >= 8), `rim highlight is unbroken around the lit corner of a capsule, a circle and a panel (weakest alpha ${rims.map(rim => `${rim.weakest}/255 at ${rim.at}°, r${rim.radius}`).join('; ')})`);
   // --- end of checks ---
 });
