@@ -10,7 +10,7 @@
 | --- | --- |
 | `npm run verify` (syntax, links, types, unit, build, package, browser) | passes; surface 32, studies 58, chat 27, morph 25, context 13, a11y 16; unit 25 |
 | `npm run test:legacy` | material 19, menu 19, range 15 |
-| `npm run test:engines` | Firefox 27/27, WebKitGTK 24/24 |
+| `npm run test:engines` | Firefox 30/30, WebKitGTK 24/24 |
 | Packed tarball | 75 kB, 39 files: `lib`, guides, licenses |
 
 What changed and how it was checked:
@@ -38,8 +38,10 @@ What changed and how it was checked:
 **Not established by this release:** that the press and release motion matches
 Apple's. It follows the publicly described behaviour (light from the point of
 contact, a soft settle) and was not measured against a device; no Apple timing
-or shader constants are used. Mirror rendering of non-ancestor backdrops
-(`-moz-element`) was exercised only in a standalone probe, not in a suite.
+or shader constants are used. Element backdrops (`-moz-element`) are checked in Firefox on the photo
+editor and the chat composer; a first version of the mirror path showed the
+photo editor as a flat dark panel because the stage's own background is a
+plain colour, which is why those surfaces now name the image.
 Windowed Firefox was not captured; the Firefox results are from the headless
 build.
 

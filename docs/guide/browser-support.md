@@ -62,9 +62,15 @@ Declare the backdrop one of three ways:
 
 ```js
 surfaces.mount(element, { kind: 'lens', backdrop: stageElement });
+createSurfaces({ backdrop: '.wallpaper' });   // one default for every surface
 ```
 
-Measured in Firefox 160 (`npm run test:engines`, 27/27): the shoulder refracts,
+Name the element that actually paints what is behind the glass. A stage whose
+picture is a child `<img>` or `<svg>` has only a flat colour as its own CSS
+background; marking the stage would put that flat colour in the glass, so the
+surface names the image instead (the photo editor and map studies do this).
+
+Measured in Firefox 160 (`npm run test:engines`, 30/30): the shoulder refracts,
 the centre stays clear, the copy coincides with the real backdrop within 0.5 px
 (`engines/firefox-lab-mirror.png`, `engines/firefox-music-mirror.png`,
 `engines/firefox-controls-mirror.png`). All nine studies declare their stage.
@@ -75,14 +81,19 @@ Limits, all by construction rather than tuning:
   pseudo-elements and other children (captions, decorative shapes, a parent
   glass surface's tint) are not in the copy.
 - A **non-ancestor** backdrop (a feed, a video, an image element) is mirrored
-  live with Gecko's `-moz-element()`. No other engine has an equivalent.
+  live with Gecko's `-moz-element()`. No other engine has an equivalent. The
+  element's own `filter` and `opacity` are reapplied to the copy, so an
+  adjusted photo looks the same through the glass
+  (`engines/firefox-photo-editor-mirror.png`).
 - The copy follows resize, class and style changes, CSS transitions on the
   backdrop, and scrolling. A surface that is moved by a transform without a
   resize needs `handle.refresh()`.
 - `background-attachment: fixed` and a non-default `background-origin` on the
   backdrop are not reproduced.
-- Surfaces without a declared backdrop keep the CSS path, as before. The chat
-  app composer is in this group.
+- Surfaces without a declared backdrop keep the CSS path, as before.
+- One backdrop per surface. The chat app names its fixed wallpaper
+  (`engines/firefox-chat-composer-mirror.png`); content that scrolls between
+  the wallpaper and a surface is not in the copy.
 - **WebKitGTK 2.54 draws the filtered copy wrongly**
   (`engines/webkit-lab-mirror-not-selected.png`, captured with the renderer
   forced), so automatic selection is limited to Gecko. Safari is untested.

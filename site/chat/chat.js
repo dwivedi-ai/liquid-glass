@@ -46,6 +46,8 @@ const surfaces = createSurfaces({
   renderer: new URLSearchParams(location.search).get('renderer') || 'auto',
   // A thin application lens: preserve the backdrop instead of whitening it.
   materials: { composer: { blur: 0.65, tint: 0.035 } },
+  // Everything floats over the fixed wallpaper; naming it lets Firefox refract.
+  backdrop: '.wallpaper',
 });
 const storageKey = 'liquid-chat-v1';
 let stored = {};

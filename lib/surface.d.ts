@@ -133,4 +133,9 @@ export function createSurfaces(options?: {
   materials?: Partial<Record<SurfaceKind, Partial<SurfaceMaterial>>>;
   /** Called on build and refresh() for surfaces without a pushed context. */
   sampleBackdrop?: SurfaceSampler;
+  /**
+   * Default backdrop for every surface that does not declare its own: an
+   * element or a selector resolved in the manager root. See SurfaceOptions.backdrop.
+   */
+  backdrop?: Element | string;
 }): Surfaces;

@@ -93,6 +93,22 @@ async function run(slug, page, origin) {
     // A blank or collapsed stage would be near-uniform.
     record(`"${name}" stage renders content`, stats(image, { x: 200, y: 200, width: 800, height: 400 }).range > 60);
   }
+  if (liquidStudies_mirror) {
+    // 2b. A backdrop that is an element (a photo), not the stage's CSS background.
+    await js(`document.querySelector('.photo-stage').scrollIntoView({behavior:'instant',block:'center'})`); await wait(500);
+    const box = await js(`(()=>{const r=document.querySelector('.liquid-editor').getBoundingClientRect();return {x:Math.round(r.x+20),y:Math.round(r.y+r.height-45),width:Math.round(r.width-40),height:30}})()`);
+    const photo = await shot('studies-photo-editor');
+    const through = stats(photo, box);
+    record('mirror: an element backdrop shows through the glass, not the stage colour', through.range > 40, `colour range ${through.range} inside the editor panel`);
+    await js(`(()=>{const r=document.querySelector('#editor-exposure');r.value=r.min;r.dispatchEvent(new Event('input',{bubbles:true}))})()`); await wait(400);
+    const followed = await js(`[getComputedStyle(document.querySelector('#editor-image')).filter,document.querySelector('.liquid-editor .surface-mirror-layer').style.filter]`);
+    record('mirror: the copy follows the backdrop element\'s own filter', followed[0] !== 'none' && followed[0] === followed[1], followed.join(' / '));
+    await page.navigate(`${origin}/site/chat/`); await wait(900);
+    const chat = await js(`(()=>{const c=document.querySelector('#composer');return {renderer:c.dataset.surfaceRenderer,ready:c.hasAttribute('data-surface-ready'),image:c.querySelector('.surface-mirror-layer')?.style.backgroundImage||''}})()`);
+    await shot('chat-composer');
+    record('mirror: the chat composer refracts the wallpaper', chat.renderer === 'mirror' && chat.ready && /element/.test(chat.image), JSON.stringify(chat));
+    await page.navigate(`${origin}/site/`); await wait(900);
+  }
   // 3. Function with real input.
   await js(`document.querySelector('#rotation-control').scrollIntoView({behavior:'instant',block:'center'})`); await wait(200);
   await page.click('#rotation-control');

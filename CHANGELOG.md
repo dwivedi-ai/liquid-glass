@@ -11,6 +11,9 @@ only as local tarballs; nothing has been published to a registry.
   (`data-surface-backdrop-root`, `data-surface-backdrop`, or the `backdrop`
   option) now refracts by displacing a registered copy of that backdrop. See
   [browser support](docs/guide/browser-support.md).
+- `createSurfaces({ backdrop })` sets one default backdrop for a whole app. The
+  mirrored copy of an element backdrop follows that element's `filter` and
+  `opacity`. The chat concept and the photo and map studies use this.
 - **Spreading contact light.** Press feedback starts at the point of contact,
   spreads through the surface while held and fades in place on release.
 - **Spring release** for glass buttons: a small overshoot past rest.

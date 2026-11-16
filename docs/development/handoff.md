@@ -12,9 +12,10 @@ renderer), the contact light spreads from the touch point, release has a soft
 spring, a rim-highlight regression is fixed, and the repository is laid out as
 a library (`lib/`, `site/`, `docs/guide|development|research`). Still open from
 the table below: native fidelity, Safari, phones, assistive technology, gel
-deformation and neighbour merging. New open items: the chat composer has no
-declared backdrop, so it does not refract in Firefox; WebKit cannot use the
-mirror renderer; interaction timing is uncalibrated.
+deformation and neighbour merging. New open items: WebKit cannot use the mirror renderer; a mirrored surface
+sees one backdrop only (in the chat app, the wallpaper but not content
+scrolling over it); interaction timing and the look itself are uncalibrated
+against any Apple device.
 
 ## Status after v0.7.0 (17 November 2026)
 

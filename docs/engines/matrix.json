@@ -1,5 +1,5 @@
 {
- "date": "2026-11-16T20:21:07.167Z",
+ "date": "2026-11-16T20:31:18.334Z",
  "note": "WebKitGTK is a Linux WebKit port. It is not Safari and not iOS; no Apple device or Safari build was tested.",
  "engines": {
   "firefox": {
@@ -101,6 +101,21 @@
      "name": "\"notifications\" stage renders content",
      "ok": true,
      "detail": ""
+    },
+    {
+     "name": "mirror: an element backdrop shows through the glass, not the stage colour",
+     "ok": true,
+     "detail": "colour range 190 inside the editor panel"
+    },
+    {
+     "name": "mirror: the copy follows the backdrop element's own filter",
+     "ok": true,
+     "detail": "brightness(0.6) / brightness(0.6)"
+    },
+    {
+     "name": "mirror: the chat composer refracts the wallpaper",
+     "ok": true,
+     "detail": "{\"renderer\":\"mirror\",\"ready\":true,\"image\":\"-moz-element(#liquid-backdrop-1)\"}"
     },
     {
      "name": "pointer: a glass toggle changes state",
