@@ -26,9 +26,25 @@ export interface SurfaceOptions {
   material?: Partial<SurfaceMaterial>;
   appearance?: 'light' | 'dark';
 }
+/** Geometry of the last optical build, in CSS pixels. */
+export interface SurfaceGeometry {
+  width: number;
+  height: number;
+  /** The single circular corner radius used by clip and optical field. */
+  radius: number;
+  /** Effective shoulder: the recipe value bounded by 0.85 × radius and 0.3 × height, never below 1. */
+  shoulder: number;
+  /** Effective peak displacement, bounded by 0.85 × shoulder. */
+  displacement: number;
+  /** Raster samples per CSS pixel. */
+  scale: number;
+}
 export interface SurfaceHandle {
   configure(options: SurfaceOptions): void;
+  /** Re-read layout after changing size, radius or display state. */
   refresh(): void;
+  /** Null until the element has been laid out, visible and built once. */
+  readonly geometry: SurfaceGeometry | null;
   destroy(): void;
 }
 export const SURFACE_PRESETS: Readonly<Record<SurfaceKind, Readonly<SurfaceMaterial>>>;
