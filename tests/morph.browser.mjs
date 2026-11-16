@@ -44,8 +44,11 @@ await suite('morph', async ({ page, origin, check, shot }) => {
   await page.evaluate(`window.before=morph.state;morph.open();window.after=morph.state`);
   await check(`before.progress>0.05 && before.progress<0.95 && before.velocity<0 && after.progress===before.progress && after.velocity===before.velocity && after.open`, 'reversal changes only the target: progress and velocity carry over');
   await page.pause(700);
-  const reversal = await page.evaluate(`(()=>{let jump=0,accel=0;for(let i=1;i<rec.length;i++){const dt=(rec[i].t-rec[i-1].t)/1000;if(dt<=0||dt>.05)continue;jump=Math.max(jump,Math.abs(rec[i].p-rec[i-1].p));accel=Math.max(accel,Math.abs(rec[i].v-rec[i-1].v)/dt);}return {jump,accel,low:Math.min(...rec.map(f=>f.p)),end:morph.state.progress}})()`);
-  await check(reversal.jump < 0.2 && reversal.low > 0.02 && reversal.end === 1, `reversed motion is continuous (largest per-frame step ${reversal.jump.toFixed(3)}, turned around at ${reversal.low.toFixed(2)}, never restarted from 0)`);
+  // Continuity is judged as a rate, not a per-frame step: a slow runner has long frames, and the
+  // default spring (stiffness 460, critically damped) legitimately peaks near 7.9 progress/s.
+  // A restart or teleport shows up as a far higher rate within one frame.
+  const reversal = await page.evaluate(`(()=>{let rate=0,slowest=0;for(let i=1;i<rec.length;i++){const dt=(rec[i].t-rec[i-1].t)/1000;if(dt<=0)continue;slowest=Math.max(slowest,dt);rate=Math.max(rate,Math.abs(rec[i].p-rec[i-1].p)/dt);}return {rate,slowest,low:Math.min(...rec.map(f=>f.p)),end:morph.state.progress}})()`);
+  await check(reversal.rate < 12 && reversal.low > 0.02 && reversal.end === 1, `reversed motion is continuous (peak rate ${reversal.rate.toFixed(1)} progress/s, longest frame ${Math.round(reversal.slowest * 1000)} ms, turned around at ${reversal.low.toFixed(2)}, never restarted from 0)`);
   // Rapid reactivation.
   await page.evaluate(`(async()=>{for(let i=0;i<7;i++){morph.toggle();await new Promise(r=>setTimeout(r,35));}})()`); await page.pause(800);
   await check(`!morph.state.open && morph.state.settled && morph.state.progress===0 && document.querySelector('#morph .liquid-morph-menu').hidden && !document.querySelector('#morph .liquid-morph-shell').style.width && document.querySelectorAll('#morph .surface-optics').length===1`, 'seven toggles in 250 ms settle closed with inline geometry removed');
