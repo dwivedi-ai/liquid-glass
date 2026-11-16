@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid — trigger-to-menu morph</title>
+<link rel="stylesheet" href="../lib/surface.css"><link rel="stylesheet" href="../lib/morph.css">
+<style>
+  html, body { margin:0; min-height:100%; font:16px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  body { color:#16202e; background:#dfe6ee; }
+  body[data-scene='photo'] { color:#fff; background:#16202e url('../studies/assets/cobalt-flow.png') center/cover fixed; }
+  body[data-scene='stripes'] { background:repeating-linear-gradient(117deg,#476f9e 0 12px,#e4c2ad 12px 36px); }
+  body[data-scene='text'] { background:#fbfbf8; }
+  main { max-width:720px; margin:0 auto; padding:28px 16px 320px; }
+  h1 { font-size:22px; margin:0 0 6px; } p { margin:0 0 18px; max-width:56ch; }
+  .bar { display:flex; gap:14px; align-items:flex-start; justify-content:space-between; margin:18px 0; }
+  .copy { font-weight:600; font-size:17px; line-height:21px; opacity:.9; }
+  body[data-scene='photo'] .liquid-morph-shell, body[data-scene='photo'] .surface { color:#fff; }
+  .note { font-size:13px; opacity:.8; }
+</style></head>
+<body data-scene="text">
+<main>
+  <h1>One surface, from trigger to menu</h1>
+  <p class="note">An isolated example of <code>createMorphMenu</code>. Query: <code>?scene=text|stripes|photo|paper</code>. Click, press Enter/Space/Arrow keys, reverse it mid-way, or press Escape.</p>
+  <div class="bar">
+    <div class="liquid-morph" id="morph">
+      <div class="liquid-morph-shell" data-surface="control">
+        <button class="liquid-morph-trigger" type="button">Options</button>
+        <div class="liquid-morph-menu" aria-label="Options">
+          <button role="menuitem" type="button" data-action="duplicate">Duplicate</button>
+          <button role="menuitem" type="button" data-action="rename">Rename</button>
+          <button role="menuitem" type="button" data-action="share">Share…</button>
+          <div role="separator"></div>
+          <button role="menuitem" type="button" data-action="archive">Move to archive</button>
+        </div>
+      </div>
+    </div>
+    <div class="liquid-morph" id="morph-end">
+      <div class="liquid-morph-shell" data-surface="control" style="--morph-rest-radius:22px">
+        <button class="liquid-morph-trigger" type="button" aria-label="More actions" style="padding:0;width:44px">•••</button>
+        <div class="liquid-morph-menu" aria-label="More actions">
+          <button role="menuitem" type="button" data-action="pin">Pin to top</button>
+          <button role="menuitem" type="button" data-action="mute">Mute</button>
+          <button role="menuitem" type="button" data-action="delete">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="status" role="status" class="note">Nothing selected yet.</p>
+  <div class="copy" id="copy"></div>
+</main>
+<script type="module">
+import { createSurfaces } from '../lib/surface.js';
+import { createMorphMenu } from '../lib/morph.js';
+const params = new URLSearchParams(location.search);
+document.body.dataset.scene = params.get('scene') || 'text';
+if (['text', 'photo'].includes(document.body.dataset.scene)) document.querySelector('#copy').textContent =
+  'Content keeps running underneath the control so the shoulder has something to bend. '.repeat(26);
+if (document.body.dataset.scene === 'photo') document.querySelectorAll('[data-surface]').forEach(el => el.dataset.surfaceAppearance = 'dark');
+const surfaces = createSurfaces({ renderer: params.get('renderer') || 'auto' });
+const status = document.querySelector('#status');
+const options = { onSelect: item => status.textContent = `Selected: ${item.textContent.trim()}` };
+window.morph = createMorphMenu(surfaces, document.querySelector('#morph'), options);
+window.morphEnd = createMorphMenu(surfaces, document.querySelector('#morph-end'), options);
+window.surfaces = surfaces;
+</script>
+</body></html>

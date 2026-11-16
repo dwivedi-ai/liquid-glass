@@ -23,7 +23,7 @@ import { connectPage, launchChrome } from './support/harness.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SUITES = {
   // The createSurfaces renderer and the pages built on it. These gate CI.
-  active: ['surface', 'studies', 'chat'],
+  active: ['surface', 'studies', 'chat', 'morph'],
   // The older createGlass renderer that is still the package's root export.
   legacy: ['legacy-material', 'legacy-menu', 'legacy-range'],
   // Kept for history; their target page no longer exists (see tests/legacy/README.md).

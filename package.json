@@ -28,6 +28,11 @@
       "import": "./lib/components.js"
     },
     "./components.css": "./lib/components.css",
+    "./morph": {
+      "types": "./lib/morph.d.ts",
+      "import": "./lib/morph.js"
+    },
+    "./morph.css": "./lib/morph.css",
     "./icons": {
       "types": "./lib/icons.d.ts",
       "import": "./lib/icons.js"

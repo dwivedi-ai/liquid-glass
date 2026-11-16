@@ -59,6 +59,8 @@ export interface SurfaceHandle {
   configure(options: SurfaceOptions): void;
   /** Re-read layout after changing size, radius or display state. */
   refresh(): void;
+  /** The validated recipe in effect: preset, manager overrides and this surface's overrides. */
+  readonly material: SurfaceMaterial;
   /** Null until the element has been laid out, visible and built once. */
   readonly geometry: SurfaceGeometry | null;
   destroy(): void;
