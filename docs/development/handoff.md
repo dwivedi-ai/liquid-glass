@@ -1,9 +1,20 @@
-# Claude handoff
+# Status and open work
 
 This is Ankit's private, framework-neutral glass design system. The aim is a
-reusable material and interaction library, with the nine studies at `/` as its
-examples. The chat concept is at `/chat/`. Improve the existing work in small,
+reusable material and interaction library, with the nine studies at `/site/` as
+its examples. The chat concept is at `/site/chat/`. Improve the existing work in small,
 visually verified steps; the studies are the current design baseline.
+
+## Status after v0.8.0 (17 November 2026)
+
+Since 0.7.0: Firefox refracts surfaces with a declared backdrop (mirror
+renderer), the contact light spreads from the touch point, release has a soft
+spring, a rim-highlight regression is fixed, and the repository is laid out as
+a library (`lib/`, `site/`, `docs/guide|development|research`). Still open from
+the table below: native fidelity, Safari, phones, assistive technology, gel
+deformation and neighbour merging. New open items: the chat composer has no
+declared backdrop, so it does not refract in Firefox; WebKit cannot use the
+mirror renderer; interaction timing is uncalibrated.
 
 ## Status after v0.7.0 (17 November 2026)
 
@@ -12,14 +23,14 @@ are kept for their acceptance criteria.
 
 | # | Item | Status | Where |
 | --- | --- | --- | --- |
-| 1 | Reproducible verification, supported API | **Done locally.** `npm run verify`; owned launcher; type and tarball-consumer checks; legacy suites rehabilitated; CI workflow committed but **never run on GitHub** | `tests/run.mjs`, `MIGRATION.md`, `VERIFICATION.md` |
+| 1 | Reproducible verification, supported API | **Done locally.** `npm run verify`; owned launcher; type and tarball-consumer checks; legacy suites rehabilitated; CI workflow committed but **never run on GitHub** | `tests/run.mjs`, `../guide/migration.md`, `verification.md` |
 | 2 | Native fidelity | **Unmeasured.** No Mac or device. Matched `createSurfaces` fixture and web capture pipeline added; comparison reports `incomplete` | `tests/native/README.md` |
-| 3 | Adaptive readability | **Done as a host contract**, measured on fixtures. Not automatic sensing; bounded protection does not guarantee AA | `APPLICATION-MATERIAL.md`, `evidence/context-report.json` |
-| 4 | Safari/Firefox | **Partly.** Real Firefox 160 and WebKitGTK 2.54.2 pass 23/23. Safari and iOS untested; Firefox blur did not render headless | `ENGINES.md` |
+| 3 | Adaptive readability | **Done as a host contract**, measured on fixtures. Not automatic sensing; bounded protection does not guarantee AA | `../guide/surfaces.md`, `evidence/context-report.json` |
+| 4 | Safari/Firefox | **Partly.** Real Firefox 160 and WebKitGTK 2.54.2 pass 23/23. Safari and iOS untested; Firefox blur did not render headless | `../guide/browser-support.md` |
 | 5 | Motion | **Done for one morph** (`createMorphMenu`). No gel deformation, neighbour merging or light propagation | `lib/morph.js`, `examples/morph.html` |
-| 6 | Performance, lifecycle | **Desktop measured and improved; phones unmeasured.** Lifecycle regression checks added | `PERFORMANCE.md` |
-| 7 | Geometry and parameters | **Done**: contracts specified, validated and tested. Mitred square shoulders and elliptical corners are not implemented | `APPLICATION-MATERIAL.md` |
-| 8 | Accessibility | **Automated matrix done; no assistive technology run** | `ACCESSIBILITY.md` |
+| 6 | Performance, lifecycle | **Desktop measured and improved; phones unmeasured.** Lifecycle regression checks added | `../guide/performance.md` |
+| 7 | Geometry and parameters | **Done**: contracts specified, validated and tested. Mitred square shoulders and elliptical corners are not implemented | `../guide/surfaces.md` |
+| 8 | Accessibility | **Automated matrix done; no assistive technology run** | `../guide/accessibility.md` |
 
 Next steps that need hardware or accounts this session did not have: push the
 branch and watch CI; run the native fixture on a Mac; run `bench.html` on a
@@ -219,8 +230,8 @@ shared system rather than private copies of the renderer.
 
 > Work on my private repository `dwivedi-ai/liquid-glass`. This is my reusable
 > glass design system; the nine studies at `/` are the accepted visual baseline.
-> Read `docs/CLAUDE-HANDOFF.md`, `docs/COULD-BE-HELPFUL.md`, the opening current
-> decisions in `docs/LIQUID-GLASS-DESIGN-RESEARCH.md`, and `docs/VERIFICATION.md`
+> Read `docs/development/handoff.md`, `docs/research/ideas.md`, the opening current
+> decisions in `docs/research/design-research.md`, and `docs/development/verification.md`
 > before editing. Inspect the implementation and run the page in a real browser.
 >
 > Improve the library, not just its showcase. Start by making verification

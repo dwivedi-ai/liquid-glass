@@ -9,7 +9,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer } from '../../server.mjs';
+import { startServer } from '../../scripts/serve.mjs';
 import { decode, compare, stats } from '../support/pixels.mjs';
 import { readFileSync } from 'node:fs';
 import { launchFirefox } from './firefox.mjs';
@@ -78,7 +78,7 @@ async function run(slug, page, origin) {
 
   // 2. Studies: nothing missing, nothing blank.
   await page.setViewport(1200, 800);
-  await page.navigate(`${origin}/`); await wait(900);
+  await page.navigate(`${origin}/site/`); await wait(900);
   record('nine studies initialize with the CSS renderer', await js(`!!window.liquidStudies && liquidStudies.surfaces.renderer==='css' && document.querySelectorAll('.study').length===9`));
   const surfaces = await js(`(()=>{const all=[...document.querySelectorAll('.surface')].filter(el=>!el.closest('[hidden]'));const bad=all.filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el),base=getComputedStyle(el.querySelector(':scope > .surface-optics > .surface-base'));return !r.width||!r.height||cs.visibility==='hidden'||cs.opacity==='0'||!/blur/.test(base.backdropFilter||base.webkitBackdropFilter||'')||!el.querySelector('canvas').width});return {total:all.length,bad:bad.map(el=>el.id||el.className)}})()`);
   record('every glass surface is laid out, visible, diffused and has a reflection canvas', surfaces.total > 15 && !surfaces.bad.length, `${surfaces.total} surfaces${surfaces.bad.length ? `, failing: ${surfaces.bad.join(', ')}` : ''}`);
@@ -117,7 +117,7 @@ async function run(slug, page, origin) {
   record('keyboard: Space lights only the circular Send, release clears it', keyHeld && await js(`!document.querySelector('.composer-send').hasAttribute('data-surface-pressed')`));
   // 4. Narrow layout.
   await page.setViewport(390, 800);
-  await page.navigate(`${origin}/`); await wait(900);
+  await page.navigate(`${origin}/site/`); await wait(900);
   const narrow = await js(`({w:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth})`);
   record('narrow layout has no horizontal overflow', narrow.overflow <= 0, `viewport ${narrow.w}px, overflow ${narrow.overflow}px`);
   await js(`document.querySelector('.blue-stage').scrollIntoView({behavior:'instant',block:'center'})`); await wait(300);

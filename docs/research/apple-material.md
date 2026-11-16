@@ -1,6 +1,6 @@
 # Apple Liquid Glass: material evidence and refinement specification
 
-Research date: 16 November 2026. This supplements [the original research](../RESEARCH.md). The target is now **Apple's iOS 27 / WWDC26 refinements**, as explicitly selected by the user. WWDC25 is the historical design foundation, not a frozen claim about the latest rendering. This document describes an independent implementation and the evidence needed to evaluate parity.
+Research date: 16 November 2026. This supplements [the original research](research-log.md). The target is now **Apple's iOS 27 / WWDC26 refinements**, as explicitly selected by the user. WWDC25 is the historical design foundation, not a frozen claim about the latest rendering. This document describes an independent implementation and the evidence needed to evaluate parity.
 
 Evidence labels used throughout:
 

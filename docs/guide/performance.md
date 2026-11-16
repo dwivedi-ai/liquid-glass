@@ -1,7 +1,7 @@
 # Performance record
 
 `npm run bench` runs `tests/fixtures/bench.html` in the owned scratch Chrome.
-Raw results: [`perf/`](perf/). Every number below is **headless Chrome 157 on
+Raw results: [`perf/`](../perf/). Every number below is **headless Chrome 157 on
 the development desktop (8 logical cores)**. The "mobile viewport" runs use a
 390 × 844 @3x viewport with DevTools 4× CPU throttling; that is a slowed
 desktop, **not a phone**. No real phone, tablet or battery measurement exists.

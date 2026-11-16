@@ -53,7 +53,7 @@ add small RGB-separated displacement. Text-heavy notifications use more
 diffusion. The dark command bar uses a stronger tint. A uniform perimeter
 stroke is not used as the resting optical silhouette.
 
-See [Application material](APPLICATION-MATERIAL.md) for exact defaults,
+See [Application material](../guide/surfaces.md) for exact defaults,
 configuration, geometry budgets and lifecycle. Each preset is an authored
 recipe, not a measured Apple parameter. Light/dark appearance is supplied by
 the application, not read automatically from arbitrary DOM pixels.
@@ -84,8 +84,8 @@ Do not add `data-surface` to every button inside a shared glass group.
 
 The only required player child is `audio[data-player-audio]`. Use the following
 hooks for its optional UI. The full responsive structure and SVG controls are
-in [`index.html`](../index.html), with tracks configured in
-[`studies/studies.js`](../studies/studies.js).
+in [`index.html`](../../site/index.html), with tracks configured in
+[`studies/studies.js`](../../site/studies/studies.js).
 
 | Hook | Element / behavior |
 | --- | --- |
@@ -219,16 +219,16 @@ preserve their state when the browser stores the page in its back/forward cache.
 | --- | --- |
 | Cobalt liquid-metal wallpaper | Original image generated for this project with the built-in image generation tool: `studies/assets/cobalt-flow.png`. Also used as the first track cover. |
 | Crimson leaves / blue sky wallpaper | Original generated photographic-style image: `studies/assets/crimson-canopy.png`. Also used as the second track cover. It is not the reference photograph. |
-| Image generation record | Exact prompts retained in [`studies/assets/generation-notes.json`](../studies/assets/generation-notes.json). Generated images contain no baked-in UI. |
+| Image generation record | Exact prompts retained in [`studies/assets/generation-notes.json`](../../site/studies/assets/generation-notes.json). Generated images contain no baked-in UI. |
 | Woven backdrop | Original deterministic grayscale canvas pattern in `drawWeave()` in `studies/studies.js`. |
 | Dune backdrop | Original inline SVG paths, gradients and procedural grain in `index.html`. |
-| “Blue Hour” / “Afterglow” | Original sine-pad chords and arpeggiated tones under the demo artist name “Liquid Sessions.” [`scripts/make-study-audio.mjs`](../scripts/make-study-audio.mjs) generates 48-second, 22,050Hz mono PCM WAV masters in `/tmp`; ffmpeg/libmp3lame encoded the bundled MP3s at 96 kbps. No sampled recordings or commercial songs. |
+| “Blue Hour” / “Afterglow” | Original sine-pad chords and arpeggiated tones under the demo artist name “Liquid Sessions.” [`scripts/make-study-audio.mjs`](../../scripts/make-study-audio.mjs) generates 48-second, 22,050Hz mono PCM WAV masters in `/tmp`; ffmpeg/libmp3lame encoded the bundled MP3s at 96 kbps. No sampled recordings or commercial songs. |
 
 `lib/surface-optics.js` adapts the profile lookup and shape field from
 [Liqui Design, revision 13ca7af](https://github.com/leefanv/liqui-design/blob/13ca7af2c7212dbaba0420ecf381dbc8b6397c0e/packages/glass/src/LiquiGlass.tsx),
-MIT ©2026 Fan Li. The [license notice](licenses/liqui-design-MIT.txt) is retained.
+MIT ©2026 Fan Li. The [license notice](../licenses/liqui-design-MIT.txt) is retained.
 The DOM compositor, reflection painter, component controllers and study code are
-maintained here. The [web reference study](WEB-REFERENCE-STUDY.md) explains the
+maintained here. The [web reference study](web-reference-study.md) explains the
 additional inspiration from rdev/liquid-glass-react and iyinchao/liquid-glass-studio
 without describing inspiration as copied source.
 

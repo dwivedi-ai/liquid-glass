@@ -21,7 +21,7 @@ try{
  await mkdir(QA,{recursive:true});await call('Runtime.enable');await call('Page.enable');
  await call('Emulation.setEmulatedMedia',{features:[]});
  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
- await navigate('/');
+ await navigate('/site/');
  await check('!!window.liquidStudies && liquidStudies.surfaces.renderer==="refractive"','shared enhanced renderer initializes');
  await check('document.querySelectorAll(".study").length===9 && document.querySelectorAll("h1").length===1','nine studies and one semantic page heading');
  await check('document.documentElement.scrollWidth<=innerWidth','desktop has no horizontal overflow');
@@ -124,12 +124,12 @@ try{
  await check('document.querySelector("#route-duration").textContent==="6 min" && document.querySelector("#route-path").getAttribute("d").includes("475")','travel mode updates both route geometry and estimate');
  await click('#route-start');await check('document.querySelector(".map-stage").classList.contains("navigating") && document.querySelector("#route-start-label").textContent==="End preview"','route preview starts and provides a stop action');
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
- await navigate('/');
+ await navigate('/site/');
  for(const[name,selector]of[['music','.music-stage'],['command','.command-stage'],['controls','.controls-stage'],['notices','.notifications-stage'],['green','.green-stage'],['composer','.blue-stage'],['photo','.photo-stage'],['timer','.timer-stage'],['map','.map-stage']]){await evaluate(`document.querySelector('${selector}').scrollIntoView({behavior:'instant',block:'center'})`);await pause(250);await shot(`mobile-${name}`);}
  await check('document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll(".liquid-player,.liquid-command,.liquid-notice")].every(e=>e.scrollWidth<=e.clientWidth+1)','mobile page and component contents fit without overflow');
  await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'},{name:'prefers-reduced-motion',value:'reduce'}]});
  await check('getComputedStyle(document.querySelector(".surface-base")).backdropFilter==="none" && getComputedStyle(document.querySelector(".surface-touch")).transitionDuration==="0s"','reduced transparency and motion remove filtering and animation');
- await call('Emulation.setEmulatedMedia',{features:[]});await navigate('/?renderer=css');
+ await call('Emulation.setEmulatedMedia',{features:[]});await navigate('/site/?renderer=css');
  await check('liquidStudies.surfaces.renderer==="css" && document.querySelectorAll(".surface-definitions feDisplacementMap").length===0','CSS fallback works without SVG displacement');
  await call('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});
  await navigate('/tests/fixtures/surface.html');

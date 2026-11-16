@@ -3,7 +3,7 @@
  * Compare deliberately matched captures, without silently aligning or resizing.
  * Optical, silhouette, and temporal errors are separate: a small whole-image
  * error can conceal a poor rim, and opaque screenshots cannot expose alpha.
- * See docs/research/RENDERING-PARITY.md for the fixture and capture contract.
+ * See docs/research/rendering-parity.md for the fixture and capture contract.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';

@@ -23,7 +23,7 @@ what a screen reader is given, not what it announces.
 | Menu semantics | Chrome accessibility tree | Open morph: named `menu`, four `menuitem`s, trigger `expanded` |
 | Decorative layers | DOM | Every `.surface-optics` is `aria-hidden` |
 | Target size | Bounding boxes and hit testing | No control inside a glass surface under 24 × 24 px; notice dismiss has a 44 px hit area |
-| Firefox, WebKitGTK | Real pointer and key input | Toggle, press light, dialog keys, morph keys pass (see ENGINES.md) |
+| Firefox, WebKitGTK | Real pointer and key input | Toggle, press light, dialog keys, morph keys pass (see browser-support.md) |
 
 ## Defects fixed in this pass
 

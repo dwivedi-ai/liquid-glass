@@ -6,7 +6,7 @@ import { suite } from './support/harness.mjs';
 await suite('a11y', async ({ page, origin, check, shot }) => {
   await page.viewport(1280, 900);
   await page.call('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await page.navigate(`${origin}/`, 900);
+  await page.navigate(`${origin}/site/`, 900);
   const focusable = `[...document.querySelectorAll('a[href],button,input,textarea,select,[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden],[inert]')&&e.type!=='file')`;
   const names = await page.evaluate(`(()=>{const name=e=>(e.getAttribute('aria-label')||(e.labels&&e.labels[0]?.textContent)||e.textContent||e.placeholder||'').trim();const all=${focusable};return {count:all.length,unnamed:all.filter(e=>!name(e)).map(e=>e.outerHTML.slice(0,80))}})()`);
   await check(names.count > 60 && !names.unnamed.length, `all ${names.count} focusable controls have an accessible name`);
@@ -42,14 +42,14 @@ await suite('a11y', async ({ page, origin, check, shot }) => {
 
   // Forced colors.
   await page.media({ 'forced-colors': 'active' });
-  await page.navigate(`${origin}/`, 900);
+  await page.navigate(`${origin}/site/`, 900);
   const forced = await page.evaluate(`(()=>{const all=[...document.querySelectorAll('.surface')].filter(e=>e.getClientRects().length);return {count:all.length,optics:all.every(e=>getComputedStyle(e.querySelector(':scope > .surface-optics')).display==='none'),unbordered:all.filter(e=>getComputedStyle(e).borderTopStyle!=='solid'||parseFloat(getComputedStyle(e).borderTopWidth)<1).map(e=>e.id||e.className)}})()`);
   await check(forced.count > 15 && forced.optics && !forced.unbordered.length, `forced colors: all ${forced.count} surfaces drop optical layers and keep a solid system border${forced.unbordered.length ? ` (missing: ${forced.unbordered})` : ''}`);
   await page.evaluate(`document.querySelector('#blue-message').scrollIntoView({block:'center'});document.querySelector('#blue-message').focus()`); await page.pause(300);
   await check(`getComputedStyle(document.querySelector('#blue-form')).outlineStyle==='solid'`, 'forced colors: the focused composer gets the system focus indicator');
   await shot('forced-colors-composer');
   await page.media({ 'prefers-contrast': 'more' });
-  await page.navigate(`${origin}/`, 700);
+  await page.navigate(`${origin}/site/`, 700);
   await check(`[...document.querySelectorAll('.surface')].filter(e=>e.getClientRects().length).every(e=>getComputedStyle(e).outlineStyle==='solid')`, 'increased contrast: every surface gains a solid outline and an opaque fill');
   await page.media({ 'prefers-reduced-transparency': 'reduce' });
   await check(`[...document.querySelectorAll('.surface')].filter(e=>e.getClientRects().length).every(e=>[...e.querySelectorAll(':scope > .surface-optics > .surface-base, :scope > .surface-optics > .surface-warp')].every(l=>getComputedStyle(l).backdropFilter==='none'))`, 'reduced transparency: no surface keeps a backdrop filter, including ready displacement layers');
@@ -57,10 +57,10 @@ await suite('a11y', async ({ page, origin, check, shot }) => {
 
   // Zoom and large text.
   await page.viewport(640, 450, 2);
-  await page.navigate(`${origin}/`, 900);
+  await page.navigate(`${origin}/site/`, 900);
   await check(`document.documentElement.scrollWidth<=innerWidth`, '200% zoom (640 CSS px at 2x): no horizontal scrolling');
   await page.viewport(1280, 900);
-  await page.navigate(`${origin}/`, 700);
+  await page.navigate(`${origin}/site/`, 700);
   const large = await page.evaluate(`(async()=>{document.documentElement.style.fontSize='200%';await new Promise(r=>setTimeout(r,400));liquidStudies.surfaces.refresh();return {overflow:document.documentElement.scrollWidth-innerWidth,clipped:[...document.querySelectorAll('.surface')].filter(e=>e.getClientRects().length&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)).map(e=>e.id||e.className)}})()`);
   await check(large.overflow <= 0 && !large.clipped.length, '200% root font size: no page overflow and no clipped glass surface');
 

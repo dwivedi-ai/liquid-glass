@@ -1,5 +1,5 @@
 /** Original follow-on studies. Scene state belongs here; controls belong in lib/. */
-import { createSegmented, createToggle, createCountdown } from '../lib/components.js';
+import { createSegmented, createToggle, createCountdown } from '../../lib/components.js';
 export function createExperiments(surfaces) {
   const $ = selector => document.querySelector(selector);
   const abort = new AbortController(), { signal } = abort;

@@ -97,7 +97,8 @@ await suite('surface', async ({ page, origin, check, pass, shot }) => {
   const fading = await page.evaluate(`({opacity:+getComputedStyle(lens.querySelector('.surface-touch')).opacity,reach:reach()})`);
   await page.pause(600);
   await check(fading.opacity > 0.05 && fading.opacity < 1 && fading.reach === 190 && await page.evaluate(`getComputedStyle(lens.querySelector('.surface-touch')).opacity==='0' && reach()===16`), `release fades the light in place (opacity ${fading.opacity.toFixed(2)} at full reach after 120 ms), then resets it`);
-  await page.media({ 'prefers-reduced-motion': 'reduce' });
+  // The preference change itself clears any interaction; let that land before pressing.
+  await page.media({ 'prefers-reduced-motion': 'reduce' }); await page.pause(200);
   await page.mouse('mousePressed', 180, 140); await page.pause(60);
   await check(`reach()===190 && getComputedStyle(lens.querySelector('.surface-touch')).transitionDuration==='0s'`, 'reduced motion: the contact light appears without animation');
   await page.mouse('mouseReleased', 180, 140); await page.media();

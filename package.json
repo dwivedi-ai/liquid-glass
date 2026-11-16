@@ -1,7 +1,21 @@
 {
   "name": "@ankit/liquid-glass",
-  "version": "0.7.0",
-  "description": "Independent, framework-neutral liquid glass optics and interaction primitives for the web.",
+  "version": "0.8.0",
+  "description": "Refractive glass surfaces for the web: framework-neutral optics and interaction primitives with no runtime dependencies.",
+  "private": true,
+  "license": "UNLICENSED",
+  "keywords": [
+    "liquid-glass",
+    "glass",
+    "refraction",
+    "backdrop-filter",
+    "svg-filter",
+    "ui",
+    "design-system"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -42,13 +56,12 @@
   "files": [
     "lib",
     "README.md",
-    "docs",
-    "!docs/evidence",
-    "!docs/engines",
-    "!docs/perf"
+    "CHANGELOG.md",
+    "docs/guide",
+    "docs/licenses"
   ],
   "scripts": {
-    "dev": "node server.mjs",
+    "dev": "node scripts/serve.mjs",
     "check": "node scripts/check-syntax.mjs",
     "typecheck": "tsc -p tests/types",
     "test": "node --test tests/*.test.js",
@@ -56,9 +69,11 @@
     "test:legacy": "node tests/run.mjs --legacy",
     "test:package": "node scripts/verify-package.mjs",
     "build": "node scripts/build.mjs",
-    "verify": "npm run check && npm run typecheck && npm test && npm run build && npm run test:package && npm run test:browser",
+    "verify": "npm run check && npm run check:links && npm run typecheck && npm test && npm run build && npm run test:package && npm run test:browser",
     "test:engines": "node tests/engines/matrix.mjs",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "pack": "npm pack --pack-destination site/assets"
   },
   "engines": {
     "node": ">=20"

@@ -1,7 +1,7 @@
 /** Material studies exercising the same public material/components API. */
-import { createSurfaces } from '../lib/surface.js';
-import { createPlayer, createSegmented, createToggle, createDismissibleList } from '../lib/components.js';
-import { icon } from '../lib/icons.js';
+import { createSurfaces } from '../../lib/surface.js';
+import { createPlayer, createSegmented, createToggle, createDismissibleList } from '../../lib/components.js';
+import { icon } from '../../lib/icons.js';
 import { createExperiments } from './experiments.js';
 const $ = selector => document.querySelector(selector);
 const escape = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -122,7 +122,7 @@ const snippets={
   notifications:{title:'Notifications & selection',code:`import { createDismissibleList, createSegmented }\n  from '@ankit/liquid-glass/components';\n\nconst list = createDismissibleList(container, {\n  onDismiss(id, element) { surfaces.unmount(element); }\n});\nconst tabs = createSegmented(tabBar, { onChange: filter });\n\n// Notice: class="liquid-notice" data-surface="notice"\n// One flat indicator moves inside the shared tab-bar lens.`},
 };
 function showCode(key='player'){
-  const snippet=snippets[key];showDialog(snippet.title,`<p>The studies use these same public library components. Full markup, configuration and credits are included with the package.</p><pre><code>${escape(snippet.code)}</code></pre><button class="dialog-copy" data-copy-snippet="${key}">Copy example</button><p><a href="${new URL('../docs/REFERENCE-RECREATIONS.md', import.meta.url).href}" target="_blank" rel="noopener">Read the integration guide ↗</a></p>`);
+  const snippet=snippets[key];showDialog(snippet.title,`<p>The studies use these same public library components. Full markup, configuration and credits are included with the package.</p><pre><code>${escape(snippet.code)}</code></pre><button class="dialog-copy" data-copy-snippet="${key}">Copy example</button><p><a href="${new URL('../../docs/research/reference-recreations.md', import.meta.url).href}" target="_blank" rel="noopener">Read the integration guide ↗</a></p>`);
 }
 document.querySelectorAll('[data-snippet]').forEach(button=>button.addEventListener('click',()=>showCode(button.dataset.snippet)));
 $('#open-code').addEventListener('click',()=>showCode());

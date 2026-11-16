@@ -2,8 +2,8 @@
 
 Recorded 17 November 2026 on Fedora Linux (x86-64). Reproduce with
 `npm run test:browser` (Chrome) and `npm run test:engines` (Firefox, WebKitGTK).
-Raw results: [`engines/matrix.json`](engines/matrix.json); captures in
-[`engines/`](engines/).
+Raw results: [`engines/matrix.json`](../engines/matrix.json); captures in
+[`engines/`](../engines/).
 
 **Not tested: Safari on macOS, Safari on iOS/iPadOS, any Apple device, Chrome on
 Android, any phone.** WebKitGTK is a Linux port of WebKit. It shares the engine
@@ -44,7 +44,7 @@ results are not Safari results.
 
 ## Refraction in Firefox: the mirror renderer
 
-Firefox parses `backdrop-filter: url(#filter)` and draws nothing, so until 0.7.1
+Firefox parses `backdrop-filter: url(#filter)` and draws nothing, so before 0.8.0
 every Firefox user saw tint, diffusion and a rim highlight with no refraction: a
 transparent panel with a light edge. Firefox does apply an SVG filter to an
 ordinary element, so a surface whose host names its backdrop is now rendered by

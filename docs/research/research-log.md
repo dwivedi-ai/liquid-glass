@@ -1,6 +1,6 @@
 # Liquid: research and implementation brief
 
-For the current consolidated reference, read [Liquid Glass Design Research](LIQUID-GLASS-DESIGN-RESEARCH.md). This file preserves the chronological research and experiments.
+For the current consolidated reference, read [Liquid Glass Design Research](design-research.md). This file preserves the chronological research and experiments.
 
 Initial research completed before implementation, 16 November 2026; refinement research added later the same day. Sections 1–11 preserve the original brief and its implementation-stage investigation. [Section 12](#12-refinement-addendum--16-november-2026) records the newer iOS 27 target, corrections, and validation requirements. This is an independent web design system for Ankit, informed by Apple's public guidance. It is not Apple's material, an Apple product, or a claim to reproduce its private renderer.
 
@@ -213,16 +213,16 @@ This addendum converges the subsequent specialized research. It supersedes confl
 
 | Study | What it contributes |
 |---|---|
-| [Apple material research](research/APPLE-MATERIAL.md) | Versioned Apple sources; geometry, diffusion, speculars, boundary, shadows, tone, tint, motion, and public API contracts; observations from Apple's demonstration videos |
-| [Optical foundation](research/OPTICS.md) | Physical constraints, normal/depth consistency, reflection and refraction models, sampling and compositing risks, and a layer-isolation test matrix |
-| [Rendering parity](research/RENDERING-PARITY.md) | Browser capability boundaries, an implementation audit, matched capture requirements, quantitative comparison tooling, and criteria for justified parity claims |
-| [Native reference fixture](../tests/native/README.md) | Self-contained SwiftUI source and a macOS/Xcode capture recipe for controlled material and menu references |
+| [Apple material research](apple-material.md) | Versioned Apple sources; geometry, diffusion, speculars, boundary, shadows, tone, tint, motion, and public API contracts; observations from Apple's demonstration videos |
+| [Optical foundation](optics.md) | Physical constraints, normal/depth consistency, reflection and refraction models, sampling and compositing risks, and a layer-isolation test matrix |
+| [Rendering parity](rendering-parity.md) | Browser capability boundaries, an implementation audit, matched capture requirements, quantitative comparison tooling, and criteria for justified parity claims |
+| [Native reference fixture](../../tests/native/README.md) | Self-contained SwiftUI source and a macOS/Xcode capture recipe for controlled material and menu references |
 
 These studies distinguish documented Apple behavior, directly observed reference imagery, physical laws, our implementation hypotheses, and unknown private details. Their code audits describe the pre-refinement implementation; an audit finding is not automatically a claim that the latest code still has the defect. Their proposed changes are likewise not evidence that a feature has shipped or passed validation.
 
 ### Current target and the blank-background problem
 
-Apple's current target adds stronger diffusion of complex content, a darkened edge, brighter specular highlights, and a user-adjustable clear-to-tinted appearance. The detailed source locations and version distinctions are recorded in [Apple material research §1](research/APPLE-MATERIAL.md#1-version-matters-before-adjusting-a-shader).
+Apple's current target adds stronger diffusion of complex content, a darkened edge, brighter specular highlights, and a user-adjustable clear-to-tinted appearance. The detailed source locations and version distinctions are recorded in [Apple material research §1](apple-material.md#1-version-matters-before-adjusting-a-shader).
 
 The blank-field deduction remains decisive: warping a constant color returns the same color. Definition must instead come from a coherent silhouette, directional reflected light, restrained body tone, and modest separation from the page. A rough gray halo should not be repaired by increasing blur or shadow strength. First isolate the narrow dark boundary, the reflection/highlight term, and the external cast shadow. Each has a different job and should be inspectable independently.
 
@@ -247,7 +247,7 @@ The native fixture provides a 520×60-point toolbar and 160×52-point capsule, w
 
 **Native validation status at this addendum:** the SwiftUI fixture is source-only and has not been built or run in this Linux environment. No matched native capture set has been produced here. Apple's hosted images and videos provide qualitative evidence, but their URLs do not identify a calibrated OS build, device, or settings state. Browser screenshots can demonstrate changes in our candidate; they cannot by themselves establish exact iOS parity.
 
-The comparison tool and capture protocol in [Rendering parity](research/RENDERING-PARITY.md) make future evidence reviewable. An absent native reference is **not measured**, not a pass. Numeric model checks, browser behavior checks, and native visual parity are distinct conclusions; this research addendum does not claim that any test suite or native comparison has passed.
+The comparison tool and capture protocol in [Rendering parity](rendering-parity.md) make future evidence reviewable. An absent native reference is **not measured**, not a pass. Numeric model checks, browser behavior checks, and native visual parity are distinct conclusions; this research addendum does not claim that any test suite or native comparison has passed.
 
 ## 13. Implemented refinement profile (v0.2)
 
@@ -261,12 +261,12 @@ This section records the implementation after the audit; it supersedes the initi
 - Keyboard focus has one owner per component: inset field boundary, range thumb, and flat selected menu row. Pointer movement updates the active menu row. Reduced Motion removes elastic motion rather than being marketed as a separate “gentler” material.
 - The page's scroll-edge scrim follows its surrounding canvas; navbar polarity follows its immediate content. Keeping these separate prevents a white wash over a dark page at a light-content boundary.
 
-The current evidence is recorded in [VERIFICATION.md](VERIFICATION.md). The native SwiftUI harness has not been compiled or captured here. None of these changes establishes exact iOS parity.
+The current evidence is recorded in [VERIFICATION.md](../development/verification.md). The native SwiftUI harness has not been compiled or captured here. None of these changes establishes exact iOS parity.
 
 
 ## 14. Continuous transmission and scale refinement (v0.3)
 
-The previous masked rim/center approach in §13 is superseded. Its unequal blur/tone branches introduced a contour from the changing blend weight itself, and post-refraction diffusion could feed undefined displacement-map pixels into the visible lens. The new pipeline is **expanded source → uniform scattering → bounded refraction → one tone transfer**. Reflection stays separate. See the dated diagnosis in [Optics §11](research/OPTICS.md).
+The previous masked rim/center approach in §13 is superseded. Its unequal blur/tone branches introduced a contour from the changing blend weight itself, and post-refraction diffusion could feed undefined displacement-map pixels into the visible lens. The new pipeline is **expanded source → uniform scattering → bounded refraction → one tone transfer**. Reflection stays separate. See the dated diagnosis in [Optics §11](optics.md).
 
 The source support covers at least three times the largest configured scattering radius plus displacement reach. Displacement and final output are limited to the lens rectangle. Chromium capture alpha still produced a lower/right dimming band on an otherwise uniform scene; normalizing final transmission alpha removed it in the controlled fixture. This deliberately assumes an opaque composited backdrop. Transparent backdrop roots are not validated by that result.
 

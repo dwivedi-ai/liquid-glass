@@ -3,7 +3,7 @@
 The chat prototype at `/chat/` and the nine studies at `/` use `createSurfaces`.
 The former `/studies/` route redirects to the homepage. This renderer is separate
 from the legacy root `createGlass` API. This is an independent web interpretation, not a recovered Apple shader
-or a claim of native parity. The [reference recreation guide](REFERENCE-RECREATIONS.md)
+or a claim of native parity. The [reference recreation guide](../research/reference-recreations.md)
 documents the working components, source designs and example assets.
 
 ## Usage
@@ -139,7 +139,7 @@ Import `@ankit/liquid-glass/components` and `@ankit/liquid-glass/components.css`
 for the player, segmented selector, toggle and dismissible-list controllers.
 They work independently of the optical renderer: native buttons, inputs and
 audio keep their semantics. Each controller exposes `destroy()`. See the
-[complete hooks and examples](REFERENCE-RECREATIONS.md#component-integration).
+[complete hooks and examples](../research/reference-recreations.md#component-integration).
 
 ## Accessibility and boundaries
 
@@ -162,9 +162,9 @@ audio keep their semantics. Each controller exposes `destroy()`. See the
 
 `surface-optics.js` adapts Liqui Design's profile lookup and shape field, MIT
 ©2026 Fan Li. Its header identifies the exact revision and our changes. The
-[MIT notice](licenses/liqui-design-MIT.txt) ships with the package. Reflection,
+[MIT notice](../licenses/liqui-design-MIT.txt) ships with the package. Reflection,
 DOM lifecycle, presets, wallpaper and application code are maintained here.
-The [reference study](WEB-REFERENCE-STUDY.md) distinguishes reuse from inspiration.
+The [reference study](../research/web-reference-study.md) distinguishes reuse from inspiration.
 
 ## Directional lighting controls (v0.6.1)
 

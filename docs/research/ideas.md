@@ -187,9 +187,9 @@ backgrounds, states, sizes and input methods.
 
 ## Related project notes
 
-- [Liquid Glass Design Research](LIQUID-GLASS-DESIGN-RESEARCH.md): material model,
+- [Liquid Glass Design Research](design-research.md): material model,
   prior research and current design decisions.
-- [Reference recreations](REFERENCE-RECREATIONS.md): credits and component recipes.
-- [Verification](VERIFICATION.md): recorded checks and their scope.
-- [Surface implementation](../lib/surface.js) and
-  [component styles](../lib/components.css): the current mechanisms discussed here.
+- [Reference recreations](reference-recreations.md): credits and component recipes.
+- [Verification](../development/verification.md): recorded checks and their scope.
+- [Surface implementation](../../lib/surface.js) and
+  [component styles](../../lib/components.css): the current mechanisms discussed here.

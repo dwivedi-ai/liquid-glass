@@ -19,7 +19,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer } from '../server.mjs';
+import { startServer } from '../scripts/serve.mjs';
 import { connectPage, launchChrome } from './support/harness.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

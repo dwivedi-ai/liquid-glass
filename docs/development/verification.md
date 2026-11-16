@@ -2,6 +2,47 @@
 
 16 November 2026. This is a local web implementation, not a native-iOS parity certification.
 
+## v0.8.0 Firefox refraction, contact light, repository layout
+
+17 November 2026. Chrome 157, Firefox 160 and WebKitGTK 2.54.2 on Fedora Linux.
+
+| Check | Result |
+| --- | --- |
+| `npm run verify` (syntax, links, types, unit, build, package, browser) | passes; surface 32, studies 58, chat 27, morph 25, context 13, a11y 16; unit 25 |
+| `npm run test:legacy` | material 19, menu 19, range 15 |
+| `npm run test:engines` | Firefox 27/27, WebKitGTK 24/24 |
+| Packed tarball | 75 kB, 39 files: `lib`, guides, licenses |
+
+What changed and how it was checked:
+
+1. **Rim highlight through rounded corners** (regression from the 0.7.0 tile
+   renderer). Described under "Visual baseline" below.
+2. **Firefox had no refraction.** It parses an SVG backdrop filter and draws
+   nothing, so glass there was a tinted panel with a light edge. Surfaces with
+   a declared backdrop now refract through the mirror renderer
+   ([browser support](../guide/browser-support.md)). In real Firefox the
+   shoulder pixels change with the filter and the centre does not, and the
+   copied backdrop is within 0.5 px of the real one
+   (`engines/firefox-lab-mirror.png`, `engines/firefox-music-mirror.png`).
+   WebKitGTK draws the same path wrongly, so it is not selected there.
+3. **Contact light and release.** The press light starts at the contact point
+   and spreads (reach 16% to 190% over animated frames, monotonic), follows
+   the pointer, and fades in place on release; glass buttons settle with a
+   small overshoot (measured peak scale 1.004). Reduced motion shows the light
+   with no animation and no scaling (`evidence/contact-light-start.png`,
+   `evidence/contact-light-spread.png`).
+4. **Repository layout.** Showcase in `site/`, documentation split into guide,
+   development and research, relative links checked by
+   `npm run check:links` (118 links).
+
+**Not established by this release:** that the press and release motion matches
+Apple's. It follows the publicly described behaviour (light from the point of
+contact, a soft settle) and was not measured against a device; no Apple timing
+or shader constants are used. Mirror rendering of non-ancestor backdrops
+(`-moz-element`) was exercised only in a standalone probe, not in a suite.
+Windowed Firefox was not captured; the Firefox results are from the headless
+build.
+
 ## v0.7.0 reproducible verification and library hardening
 
 17 November 2026, Chrome 157 on Fedora Linux unless stated. Reproduce with
@@ -16,7 +57,7 @@
 | Active browser suites | surface 25, studies 58, chat 27, morph 25, context 13, a11y 16 |
 | Legacy `createGlass` suites | material 19 (1 check retired with the landing page), menu 19, range 15 |
 | Retired | `tests/legacy/landing.browser.mjs`: its page was removed in 0.6.3; never run |
-| Firefox 160, WebKitGTK 2.54.2 | 23 / 23 each ([matrix](ENGINES.md)) |
+| Firefox 160, WebKitGTK 2.54.2 | 23 / 23 each ([matrix](../guide/browser-support.md)) |
 | CI | workflow committed; **not yet run on GitHub** (branch not pushed) |
 
 Defects demonstrated and fixed, each with a regression check:
@@ -31,8 +72,8 @@ Defects demonstrated and fixed, each with a regression check:
 7. `./optics` shipped without type declarations.
 8. Forced colors: the circular Send had no boundary. Notice dismiss: 36 px hit area.
 
-Evidence: [`evidence/`](evidence/) (before/after captures, contrast report),
-[`perf/`](perf/) (benchmark JSON), [`engines/`](engines/).
+Evidence: [`evidence/`](../evidence/) (before/after captures, contrast report),
+[`perf/`](../perf/) (benchmark JSON), [`engines/`](../engines/).
 
 Visual baseline: all nine study stages at 1440 px and 390 px were compared
 against the previous renderer after the tile change; at most 0.23% of pixels
@@ -64,7 +105,7 @@ used), universal contrast compliance.
 - All 58 studies browser checks, 11 optical tests and syntax checks pass.
   The new browser check compares the filter URL before and after keyboard use
   and refresh, rather than only counting filters after replacement.
-- [Claude handoff](CLAUDE-HANDOFF.md) records confirmed limitations separately
+- [Claude handoff](handoff.md) records confirmed limitations separately
   from untested cases and proposed enhancements, with acceptance criteria and
   the exact continuation prompt. README identifies the active `/surface` export
   and the separate legacy root export.
@@ -96,7 +137,7 @@ used), universal contrast compliance.
   frames and the narrow composer were visually inspected. The optical fixture
   still changes 25% of sampled shoulder pixels, with a flat-interior mean channel
   delta of 0.00 when displacement is disabled.
-- Practical lessons are recorded in [Could be helpful](COULD-BE-HELPFUL.md).
+- Practical lessons are recorded in [Could be helpful](../research/ideas.md).
 - All 27 chat and material regression checks also pass, including reduced
   transparency, the CSS fallback, keyboard menus and live-DOM refraction.
 
@@ -189,8 +230,8 @@ used), universal contrast compliance.
 The separate `/chat/` app uses `createSurfaces`, with normalized shape/profile
 math adapted from MIT-licensed Liqui Design. The original renderer remains
 unchanged. Source provenance and browser boundaries are documented in
-[the comparative study](WEB-REFERENCE-STUDY.md) and
-[application API](APPLICATION-MATERIAL.md).
+[the comparative study](../research/web-reference-study.md) and
+[application API](../guide/surfaces.md).
 
 - JavaScript syntax checks, all 11 optical tests and the static build pass.
 - `tests/chat.browser.mjs` passes 27 checks in scratch Chrome 157: desktop and
@@ -224,10 +265,10 @@ Current results and scope:
 - Eight optical tests, JavaScript syntax, and static build pass.
 - The material suite has 19 checks, including the tone sweep. Uniform small/large transmission has zero channel variation in the controlled gray fixture. With zero density metadata, the oversized-source-text fixture measures 186–252 in light appearance and 27–68 in dark appearance.
 - The main browser suite has 40 checks, including illumination following a moved pointer after a press. Existing keyboard, accessibility, responsive layout, lifecycle, and DOM sampling checks remain in that suite.
-- The edge comparison was inspected in light and dark appearances. Durable before/after captures are in [before](research/figures/edge-dark-before.png) and [after](research/figures/edge-dark-after.png).
+- The edge comparison was inspected in light and dark appearances. Durable before/after captures are in [before](../research/figures/edge-dark-before.png) and [after](../research/figures/edge-dark-after.png).
 - Earlier menu and range suite results below are historical; this material pass does not claim their remaining visual issues are resolved. The protected-panel candidate was not merged.
 
-The current design and limitations are consolidated in [Liquid Glass Design Research](LIQUID-GLASS-DESIGN-RESEARCH.md). Native rendering parity remains unmeasured.
+The current design and limitations are consolidated in [Liquid Glass Design Research](../research/design-research.md). Native rendering parity remains unmeasured.
 
 ## Historical v0.3 continuous transmission and control refinement
 
@@ -263,7 +304,7 @@ Version 0.2 used the `liquid-27-v2` profile. This work addresses the supplied sc
 - The isolated backdrop failure fixture passes 19 assertions covering draw/readback/requestPaint failure, immediate visible DOM restoration, owned property restoration, retained host styles, and repeated teardown.
 - Firefox's CSS fallback initializes, opens/focuses/closes menus, switches scenes, and stays within the desktop viewport. Its material screenshot was inspected; it does not receive Chromium's SVG refraction.
 - Visual review covers the exact problem categories: dark menu, intermediate menu state, light/dark content boundary, large lens, saved Clear control, search focus, and range focus. The large lens now uses large-surface diffusion; the scroll scrim no longer turns white over dark surroundings.
-- The comparison CLI passed seven synthetic validation cases. Native captures remain absent; its missing-reference result is deliberately not a pass. See `tests/native/` for the uncompiled SwiftUI capture harness and `docs/research/RENDERING-PARITY.md` for the protocol.
+- The comparison CLI passed seven synthetic validation cases. Native captures remain absent; its missing-reference result is deliberately not a pass. See `tests/native/` for the uncompiled SwiftUI capture harness and `docs/research/rendering-parity.md` for the protocol.
 
 Current screenshots are under `/tmp/liquid-qa/`: `menu-final.png`, `menu-mid.png`, `boundary-final.png`, `lens-final.png`, `range-final.png`, `clear-refined.png`, and `material/dpr-*.png`. These are browser evidence, not Apple reference captures.
 

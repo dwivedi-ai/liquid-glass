@@ -1,4 +1,4 @@
-/** Local static preview only; no dependencies or production hosting behavior. */
+/** Local static preview of the repository; no dependencies or production hosting behavior. */
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -76,5 +76,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     root: process.argv.includes('--dist') ? 'dist' : '.',
     port: Number(process.env.PORT) || 4340,
   });
-  console.log(`Liquid → ${origin}`);
+  console.log(`Liquid studies → ${origin}/site/`);
 }

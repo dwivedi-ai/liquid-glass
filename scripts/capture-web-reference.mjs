@@ -11,7 +11,7 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { startServer } from '../server.mjs';
+import { startServer } from './serve.mjs';
 import { connectPage, launchChrome } from '../tests/support/harness.mjs';
 
 const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;

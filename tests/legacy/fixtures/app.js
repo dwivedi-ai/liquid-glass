@@ -87,7 +87,7 @@ $$('[data-action]').forEach((button) =>
     if (action === 'copy') copyCode();
     if (action === 'components') $('#components').scrollIntoView();
     if (action === 'build') $('#build').scrollIntoView();
-    if (action === 'research') window.open('docs/LIQUID-GLASS-DESIGN-RESEARCH.md', '_blank', 'noopener');
+    if (action === 'research') window.open('docs/research/design-research.md', '_blank', 'noopener');
     if (action === 'reset') {
       resetLens();
       $('#material').scrollIntoView();

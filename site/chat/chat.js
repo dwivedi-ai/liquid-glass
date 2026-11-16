@@ -1,6 +1,6 @@
 /** Browser-local UI prototype. Sample content is explicit; no model API, file
  * upload or microphone capture is hidden behind the interface. */
-import { createSurfaces } from '../lib/surface.js';
+import { createSurfaces } from '../../lib/surface.js';
 import { mark } from './mark.js';
 
 const paths = {
@@ -297,7 +297,7 @@ document.addEventListener('click', async event => {
     if (type === 'wallpaper') { wallpaper = value; applyTheme(); save(); closePopup(true); }
     if (type === 'appearance') openPopup('appearance',$('#appearance-button'));
     if (type === 'library') openLibrary();
-    if (type === 'research') { window.open('../docs/WEB-REFERENCE-STUDY.md','_blank','noopener'); closePopup(true); }
+    if (type === 'research') { window.open('../docs/research/web-reference-study.md','_blank','noopener'); closePopup(true); }
     if (type === 'tool') {
       const preset = { creative:seeds[2][1], sunset:seeds[3][1], weekend:seeds[1][1], decision:seeds[4][1] };
       prompt.value = preset[value]; updateInput(); closePopup(); prompt.focus();

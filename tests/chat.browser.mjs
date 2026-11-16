@@ -38,8 +38,8 @@ try {
   await call('Page.enable');await call('Runtime.enable');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
   await call('Emulation.setEmulatedMedia',{features:[]});
-  await navigate('/chat/');
-  await evaluate('localStorage.removeItem("liquid-chat-v1")');await navigate('/chat/');
+  await navigate('/site/chat/');
+  await evaluate('localStorage.removeItem("liquid-chat-v1")');await navigate('/site/chat/');
   check(await evaluate('liquidChat.surfaces.renderer==="refractive"'),'enhanced material initializes');
   check(await evaluate('document.querySelector("#composer").dataset.surfaceDisplacement==="12.0"'),'composer uses explicit 12px peak displacement');
   check(await evaluate('document.querySelectorAll("h1").length===1 && document.documentElement.scrollWidth===innerWidth'),'desktop semantic heading and no overflow');
@@ -98,7 +98,7 @@ try {
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-reduced-transparency',value:'reduce'}]});
   check(await evaluate('getComputedStyle(document.querySelector(".surface-warp")).backdropFilter==="none" && getComputedStyle(document.querySelector(".sidebar")).transitionDuration==="0s"'),'reduced transparency and motion remove filtering and motion');
   await call('Emulation.setEmulatedMedia',{features:[]});
-  await navigate('/chat/?renderer=css');
+  await navigate('/site/chat/?renderer=css');
   check(await evaluate('liquidChat.surfaces.renderer==="css" && document.querySelectorAll("[data-surface-ready]").length===0'),'CSS fallback initializes without SVG displacement');
   await shot('mobile-fallback');
   await call('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});

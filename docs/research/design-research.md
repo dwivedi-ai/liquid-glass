@@ -53,10 +53,10 @@ proposals in the historical sections below:
 The accepted set covers six credited references (music, dark command bar,
 round controls, notifications, green action and blue composer) plus three
 original studies (photo editing, focus countdown and map navigation).
-[Reference credits and component recipes](REFERENCE-RECREATIONS.md) record the
-source observations; [verification](VERIFICATION.md) records browser evidence.
+[Reference credits and component recipes](reference-recreations.md) record the
+source observations; [verification](../development/verification.md) records browser evidence.
 
-The follow-on [Could be helpful](COULD-BE-HELPFUL.md) notes explain the practical
+The follow-on [Could be helpful](ideas.md) notes explain the practical
 skills behind these decisions. The latest interaction refinement assigns press
 feedback to the nearest surface, positions light on first contact, preserves
 optical opacity on hover and supports native keyboard activation. Cancellation,
@@ -217,11 +217,11 @@ Keyboard focus remains an explicit interaction state. Removing the material's id
 
 Before removal of the continuous perimeter:
 
-![Glass with a continuous perimeter and long upper highlight](research/figures/edge-dark-before.png)
+![Glass with a continuous perimeter and long upper highlight](figures/edge-dark-before.png)
 
 After removal, with localized shoulder reflection:
 
-![Glass with a localized highlight and no drawn resting perimeter](research/figures/edge-dark-after.png)
+![Glass with a localized highlight and no drawn resting perimeter](figures/edge-dark-after.png)
 
 These are browser captures of this project at the same viewport and zoom, not native Apple references.
 
@@ -309,7 +309,7 @@ Scene adaptation normally uses a host-provided sampler. The showcase has an opti
 
 Review the same surface over flat white, gray, dark, color, dense text, and a hard light/dark split. Inspect resting, hover, press, release, cancellation, keyboard focus, and accessibility states. Repeat at fractional DPR and zoom. Enlarged screenshots help diagnose pixels but must be paired with normal-size viewing.
 
-Current automated coverage checks optical height/normal consistency, symmetry, identity-medium refraction, Fresnel endpoints, fractional raster sizing, protected text, uniform transmission, tone-range validity, focus ownership, lifecycle, and browser interaction. Passing those checks establishes specific behavior; it does not score native resemblance. [Verification record](VERIFICATION.md)
+Current automated coverage checks optical height/normal consistency, symmetry, identity-medium refraction, Fresnel endpoints, fractional raster sizing, protected text, uniform transmission, tone-range validity, focus ownership, lifecycle, and browser interaction. Passing those checks establishes specific behavior; it does not score native resemblance. [Verification record](../development/verification.md)
 
 The next substantive priorities are:
 
@@ -323,19 +323,19 @@ Do not expand those into another simultaneous visual rewrite. Preserve the accep
 
 ## 15. Detailed studies and implementation map
 
-- [Apple material evidence](research/APPLE-MATERIAL.md): public design statements, API semantics, version distinctions, and reference-video observations.
-- [Optical foundation](research/OPTICS.md): geometry derivations, physical limits, original inconsistencies, and sampling analysis.
-- [Rendering parity investigation](research/RENDERING-PARITY.md): browser architecture, capture protocol, and original implementation debt.
-- [Research history](RESEARCH.md): initial brief and chronological experiments. Earlier proposals are historical, not all current behavior.
-- [Integration guide](INTEGRATION.md): lifecycle, framework ownership, and CSS token responsibilities.
-- [`lib/optics.js`](../lib/optics.js): geometry, refraction, Fresnel, and appearance selection.
-- [`lib/glass.js`](../lib/glass.js): filters, transmission, localized reflection, adaptation, and input lighting.
-- [`lib/profile.js`](../lib/profile.js): central optical profile.
-- [`lib/glass.css`](../lib/glass.css): material composition, accessibility treatments, and control styles.
+- [Apple material evidence](apple-material.md): public design statements, API semantics, version distinctions, and reference-video observations.
+- [Optical foundation](optics.md): geometry derivations, physical limits, original inconsistencies, and sampling analysis.
+- [Rendering parity investigation](rendering-parity.md): browser architecture, capture protocol, and original implementation debt.
+- [Research history](research-log.md): initial brief and chronological experiments. Earlier proposals are historical, not all current behavior.
+- [Integration guide](../guide/integration.md): lifecycle, framework ownership, and CSS token responsibilities.
+- [`lib/optics.js`](../../lib/optics.js): geometry, refraction, Fresnel, and appearance selection.
+- [`lib/glass.js`](../../lib/glass.js): filters, transmission, localized reflection, adaptation, and input lighting.
+- [`lib/profile.js`](../../lib/profile.js): central optical profile.
+- [`lib/glass.css`](../../lib/glass.css): material composition, accessibility treatments, and control styles.
 
 The supplied WWDC25 transcript remains the source for the detailed foundational design behaviors summarized here. Public Apple documentation establishes API and design intent; the geometry, shader construction, parameter values, and browser diagnoses are our own implementation research.
 
-The subsequent [web implementation reference study](WEB-REFERENCE-STUDY.md)
+The subsequent [web implementation reference study](web-reference-study.md)
 compares liquid-glass-react, Liquid Glass Studio and Liqui Design, and records
 the optical decisions for the separate chat application experiment.
 
@@ -344,7 +344,7 @@ the optical decisions for the separate chat application experiment.
 The subsequent `/studies/` page tests whether one reusable material can support
 four distinct content contexts. These are visual studies of third-party work,
 not new evidence about Apple's private implementation. The
-[recreation guide](REFERENCE-RECREATIONS.md) records credits, working APIs,
+[recreation guide](reference-recreations.md) records credits, working APIs,
 original asset provenance and browser limitations.
 
 - [Rener Aljustyo's music player](https://liquidglassdesign.com/gallery/music-player-liquid-glass)

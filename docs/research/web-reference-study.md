@@ -1,7 +1,7 @@
 # Liquid Glass: web implementation reference study
 
 This study records the source-code findings behind the separate chat application
-experiment. It supplements the [main research](LIQUID-GLASS-DESIGN-RESEARCH.md).
+experiment. It supplements the [main research](design-research.md).
 Repository branches and websites were inspected on 16 November 2026; their
 implementations can change. The comparisons below describe inspected code, not
 a measured visual ranking or a claim of exact Apple rendering parity.
@@ -198,7 +198,7 @@ license notice. Following source review, `lib/surface-optics.js` now adapts Liqu
 actual profile lookup and shape-field functions. Its source header pins the
 upstream revision and lists our changes. The exact MIT notice is retained in
 `docs/licenses/liqui-design-MIT.txt`. The compositor, reflection painter and chat
-app are maintained here. See [the application material API](APPLICATION-MATERIAL.md).
+app are maintained here. See [the application material API](../guide/surfaces.md).
 [License](https://github.com/leefanv/liqui-design/blob/main/packages/glass/LICENSE)
 
 All three are independent web recreations. None establishes exact native

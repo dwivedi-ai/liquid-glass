@@ -12,7 +12,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer } from '../../server.mjs';
+import { startServer } from '../../scripts/serve.mjs';
 import { launchFirefox } from './firefox.mjs';
 import { launchWebKit } from './webkit.mjs';
 
@@ -36,7 +36,7 @@ async function exercise(page, origin, slug) {
   console.log(`  fixture    renderer=${await page.evaluate('window.surfaces.renderer')}`);
   await shot('surface');
 
-  await page.navigate(`${origin}/`);
+  await page.navigate(`${origin}/site/`);
   const large = await page.setViewport(1440, 1000);
   console.log(`  viewport   asked 1440x1000, got ${large.width}x${large.height} @${large.devicePixelRatio}x`);
   const renderer = await page.evaluate('window.liquidStudies.surfaces.renderer');
