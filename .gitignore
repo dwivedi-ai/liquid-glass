@@ -7,7 +7,7 @@ dist/
 *.log
 # Historical local exports are reproducible; retain the current download only.
 assets/*.tgz
-!assets/ankit-liquid-glass-0.6.6.tgz
+!assets/ankit-liquid-glass-0.7.0.tgz
 
 # Test launcher output (logs, screenshots)
 test-results/

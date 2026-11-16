@@ -5,6 +5,31 @@ reusable material and interaction library, with the nine studies at `/` as its
 examples. The chat concept is at `/chat/`. Improve the existing work in small,
 visually verified steps; the studies are the current design baseline.
 
+## Status after v0.7.0 (17 November 2026)
+
+Read this table first; the numbered sections below are the original brief and
+are kept for their acceptance criteria.
+
+| # | Item | Status | Where |
+| --- | --- | --- | --- |
+| 1 | Reproducible verification, supported API | **Done locally.** `npm run verify`; owned launcher; type and tarball-consumer checks; legacy suites rehabilitated; CI workflow committed but **never run on GitHub** | `tests/run.mjs`, `MIGRATION.md`, `VERIFICATION.md` |
+| 2 | Native fidelity | **Unmeasured.** No Mac or device. Matched `createSurfaces` fixture and web capture pipeline added; comparison reports `incomplete` | `tests/native/README.md` |
+| 3 | Adaptive readability | **Done as a host contract**, measured on fixtures. Not automatic sensing; bounded protection does not guarantee AA | `APPLICATION-MATERIAL.md`, `evidence/context-report.json` |
+| 4 | Safari/Firefox | **Partly.** Real Firefox 160 and WebKitGTK 2.54.2 pass 23/23. Safari and iOS untested; Firefox blur did not render headless | `ENGINES.md` |
+| 5 | Motion | **Done for one morph** (`createMorphMenu`). No gel deformation, neighbour merging or light propagation | `lib/morph.js`, `examples/morph.html` |
+| 6 | Performance, lifecycle | **Desktop measured and improved; phones unmeasured.** Lifecycle regression checks added | `PERFORMANCE.md` |
+| 7 | Geometry and parameters | **Done**: contracts specified, validated and tested. Mitred square shoulders and elliptical corners are not implemented | `APPLICATION-MATERIAL.md` |
+| 8 | Accessibility | **Automated matrix done; no assistive technology run** | `ACCESSIBILITY.md` |
+
+Next steps that need hardware or accounts this session did not have: push the
+branch and watch CI; run the native fixture on a Mac; run `bench.html` on a
+real mid-range phone; test Safari (macOS and iOS) and windowed Firefox; review
+with VoiceOver and NVDA.
+
+Known open problems: page text shows through the open morph menu where
+backdrop blur does not render; mounting many surfaces is still one long task;
+context-driven tint/blur changes are stepped rather than animated.
+
 ## What exists and what the checks establish
 
 The active renderer is `createSurfaces` in `lib/surface.js`, exported through

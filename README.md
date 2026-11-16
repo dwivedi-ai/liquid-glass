@@ -20,6 +20,33 @@ document, not an agent skill.
 
 This project is separate from `ankit-site` and `testing`. Nothing is deployed. The implementation approximates Apple's documented design behavior; it does **not** claim pixel-identical iOS rendering.
 
+## Version 0.7: verification, contracts, context and a menu morph
+
+The nine studies are unchanged in appearance (every stage differs from 0.6.6 in
+at most 0.23% of pixels). What changed is the library around them:
+
+- **One command verifies a clean clone:** `npm ci && npm run verify`. The browser
+  suites start their own server and scratch Chrome. CI runs the same steps.
+- **Two renderers, clearly labeled.** `createSurfaces` (`/surface`) is active;
+  `createGlass` stays the root entry and is also available as `/legacy`. See
+  [migration](docs/MIGRATION.md).
+- **Contracts.** Corner radii resolve as CSS does (zero is square); invalid
+  material values fall back to the preset with a warning; `lighting` merges
+  field by field; one manager owns an element. `handle.geometry` and
+  `handle.material` report what was built.
+- **Cheaper geometry.** Displacement is assembled from shared corner/edge tiles,
+  so resizing moves filter primitives instead of re-rasterizing
+  ([numbers](docs/PERFORMANCE.md)).
+- **Backdrop context.** The host tells a surface what is behind it;
+  small `appearance: 'auto'` surfaces switch polarity with hysteresis and all
+  surfaces get bounded protection ([contract](docs/APPLICATION-MATERIAL.md#backdrop-context)).
+- **`createMorphMenu`** (`/morph`): one surface that grows from a trigger into a
+  menu, interruptible, with keyboard support. Example: `examples/morph.html`.
+- **Real engines.** Firefox and WebKitGTK are driven directly
+  ([matrix](docs/ENGINES.md)); [accessibility matrix](docs/ACCESSIBILITY.md).
+
+Still unmeasured: native iOS fidelity, Safari, any phone, any screen reader.
+
 ## Version 0.6: nine material studies
 
 Open **[localhost:4340/](http://localhost:4340/)** after `npm run dev`.
@@ -122,24 +149,27 @@ Version 0.2 targets the design direction described at WWDC26 for iOS27: stronger
 
 The new profile corrects fractional raster geometry, separates coherent backdrop diffusion from sharp reflection, removes the broad external halo and duplicate tint layer, and fixes menu polarity/geometry, duplicate saved labels, focus stacking, and dark-mode scroll-edge washing. The native reference harness and comparison protocol are included in the repository; native fidelity remains unmeasured.
 
-## Preview
+## Preview and verification
 
 ```sh
-npm ci              # install the test/build tooling after cloning
-npm run dev          # http://localhost:4340
-npm run check
-npm test
-npm run build        # static page in dist/
+npm ci                # test/build tooling only; the library has no runtime dependencies
+npm run dev           # http://localhost:4340  (studies), /chat/, /examples/morph.html
+npm run verify        # everything below, in order
+npm run check         # syntax of every module
+npm run typecheck     # strict TypeScript consumer of every package export
+npm test              # unit tests (optics, material, context, spring)
+npm run build         # static page in dist/
+npm run test:package  # pack, install into an empty consumer, import and type-check
+npm run test:browser  # active suites: surface, studies, chat, morph, context, a11y
+npm run test:legacy   # createGlass suites, reported separately
+npm run test:engines  # real Firefox and WebKitGTK (skips an engine that is not installed)
+npm run bench         # benchmark; add -- --mobile --cpu=4 for a throttled phone-sized run
 ```
 
-With a scratch Chrome CDP session on port 9224, run
-`node tests/studies.browser.mjs` and `node tests/chat.browser.mjs` for the
-interactive flows and screenshot-based optical checks. See
-[verification](docs/VERIFICATION.md) for evidence and remaining boundaries.
-
-The page has no runtime dependencies. `npm ci` installs the tooling needed for
-pixel comparisons and tests. The native HTML controls and library are framework
-independent and ship as ES modules with TypeScript declarations.
+Browser suites need Chrome or Chromium (`CHROME_BIN` overrides discovery). They
+use a throwaway profile and free ports, and write logs and failure screenshots
+to `test-results/`. See [verification](docs/VERIFICATION.md) for evidence and
+remaining boundaries.
 
 ## Use in another app
 
@@ -151,7 +181,7 @@ Use the explicit `/surface` import to reproduce the current studies.
 The download on the showcase is a real npm package tarball. It is local and unpublished:
 
 ```sh
-npm install /path/to/ankit-liquid-glass-0.6.6.tgz
+npm install /path/to/ankit-liquid-glass-0.7.0.tgz
 ```
 
 ```js

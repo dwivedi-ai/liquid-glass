@@ -181,3 +181,110 @@ There is no rectangular shadow kernel, inset box bevel, or uniform perimeter
 stroke. Changing only lighting repaints the reflection without rebuilding the
 backdrop displacement map. This is an optional local material treatment, not
 an instruction to add an outline or shadow around every glass element.
+
+## Contracts added in v0.7
+
+### Geometry
+
+- **Supported silhouette:** a box with one circular radius on all four corners,
+  including `0` (square) and oversized values (capsule/circle). The radius is
+  resolved as CSS resolves it. Elliptical or unequal corners render with the
+  smallest corner and set `data-surface-geometry="approximate"`.
+- **Effective shoulder** = recipe shoulder, bounded by 0.85 × radius and
+  0.3 × height, never below 1 px. A square corner is therefore flat glass.
+  **Effective displacement** is bounded by 0.85 × shoulder.
+- `handle.geometry` returns `{ width, height, radius, shoulder, displacement, scale }`
+  for the last build, or `null` while hidden, zero-sized or off-screen.
+- Layout size is read from computed style, so CSS transforms and press scaling
+  do not change the optical field. Call `handle.refresh()` after changing size,
+  radius or display state yourself; resize is observed automatically.
+- Displacement tiles are shared by ratio and quantized to 1/128 of the corner
+  extent. The reflection canvas is capped at 1.8 million pixels per surface.
+
+### Material values
+
+| Field | Range | Invalid input |
+| --- | --- | --- |
+| `shoulder` | 0–200 px | preset value, one console warning |
+| `displacement` | 0–100 px | same |
+| `blur` | 0–100 px | same |
+| `tint`, `reflection` | 0–1 | same |
+| `dispersion` | 0–2 px | same |
+| `lighting.highlightStrength`, `bounceStrength` | 0–2 | same |
+| `lighting.edgeStrength` | 0–1 | same |
+| `lighting.edgeColor`, `bounceColor` | three finite sRGB channels, clamped to 0–255 | same |
+
+Finite out-of-range numbers are clamped silently. `configure({ material })`
+merges field by field, including inside `lighting`; `null` removes an override.
+`handle.material` returns the validated recipe in effect.
+
+### Ownership and lifecycle
+
+One manager owns an element. `mount()` on an element owned by another manager
+returns that owner's handle; `scan()` skips it; only the owner can unmount it.
+The nearest surface owns pointer and key feedback; a parent returns to ambient
+light while the pointer is over a nested lens. Removing an element from the DOM
+without `unmount()` releases its filter and rebuilds on re-attachment, but its
+listeners stay until `unmount()` or `manager.destroy()`. A destroyed manager is
+inert and `mount()` on it throws.
+
+### Backdrop context
+
+Script cannot read composited page pixels. The host says what is behind a surface:
+
+```js
+const surfaces = createSurfaces({
+  // Called on build and on refresh() for surfaces without a pushed context.
+  sampleBackdrop(rect, element) {
+    return { luminance: 0.08, density: 0.6 };   // your scene model, image analysis, metadata…
+  },
+});
+const handle = surfaces.mount(button, { kind: 'control', appearance: 'auto' });
+handle.setContext({ luminance: 0.9, density: 0.2 }); // per-surface push; null returns to the sampler
+handle.context; // { luminance, density, color, appearance, protection, tint, blur }
+```
+
+- `luminance` 0–1 (relative luminance), `density` 0–1 (how busy; default 0),
+  optional `color` (sRGB 0–255, used only to derive luminance when omitted).
+- **`appearance: 'auto'`** (opt-in): a small surface turns dark below 0.24 and
+  light again above 0.43. Large surfaces (`sidebar`, `panel`, or `size: 'large'`)
+  keep their authored polarity.
+- **Protection** for any surface with a context: tint rises by at most 0.30 and
+  never above 0.72; diffusion rises by at most 8 px. Shoulder, displacement and
+  reflection are never changed.
+- **Without a context nothing changes**: the authored recipe is the stable default.
+- Call `surfaces.refresh()` when the content behind surfaces changes (for
+  example on scroll). Changes below a small threshold are not applied.
+
+Limits: a wrong context gives a wrong result; bounded protection does not
+guarantee WCAG contrast (a dark-authored large surface over bright media
+measured 2.2:1); tint and diffusion change in steps, not animated.
+
+### Trigger-to-menu morph
+
+```html
+<div class="liquid-morph">
+  <div class="liquid-morph-shell" data-surface="control">
+    <button class="liquid-morph-trigger" type="button">Options</button>
+    <div class="liquid-morph-menu" aria-label="Options">
+      <button role="menuitem" type="button">Duplicate</button>
+      <button role="menuitem" type="button">Rename</button>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { createMorphMenu } from '@ankit/liquid-glass/morph';
+import '@ankit/liquid-glass/morph.css';
+const menu = createMorphMenu(surfaces, root, { onSelect(item) { /* your action */ } });
+// menu.open(), menu.close(), menu.toggle(), menu.state, menu.destroy()
+```
+
+The shell is the only glass element. A critically damped spring drives one
+`{ progress, velocity }` state; shape, optics and content opacity are functions
+of it, so reversal and re-activation continue from the current state. CSS
+variables: `--morph-rest-radius`, `--morph-radius`, `--morph-menu-min`,
+`--morph-layer`. The menu grows toward the side with room. Reduced motion
+applies the end state immediately. Not implemented: merging with neighbouring
+glass, gel deformation, submenus, checkbox/radio items.

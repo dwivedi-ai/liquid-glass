@@ -2,6 +2,47 @@
 
 16 November 2026. This is a local web implementation, not a native-iOS parity certification.
 
+## v0.7.0 reproducible verification and library hardening
+
+17 November 2026, Chrome 157 on Fedora Linux unless stated. Reproduce with
+`npm ci && npm run verify`, then `npm run test:legacy` and `npm run test:engines`.
+
+| Check | Result |
+| --- | --- |
+| Syntax (`npm run check`) | all modules parse |
+| Types (`npm run typecheck`) | 4 strict consumer fixtures, every export |
+| Unit (`npm test`) | 25 pass |
+| Packed tarball in an empty consumer | 13 exports resolve; fixtures compile against the installed package |
+| Active browser suites | surface 25, studies 58, chat 27, morph 25, context 13, a11y 16 |
+| Legacy `createGlass` suites | material 19 (1 check retired with the landing page), menu 19, range 15 |
+| Retired | `tests/legacy/landing.browser.mjs`: its page was removed in 0.6.3; never run |
+| Firefox 160, WebKitGTK 2.54.2 | 23 / 23 each ([matrix](ENGINES.md)) |
+| CI | workflow committed; **not yet run on GitHub** (branch not pushed) |
+
+Defects demonstrated and fixed, each with a regression check:
+
+1. `border-radius: 0` became a 24 px optical radius inside a square clip.
+2. `NaN`/`Infinity` material values produced `NaNpx`, an invalid backdrop
+   filter and a vanished surface.
+3. A partial `lighting` update dropped the other lighting fields.
+4. Two managers could stack two sets of optical layers on one element.
+5. A parent surface stayed lit at its last hover point under a nested lens.
+6. Legacy range thumb had no keyboard focus ring.
+7. `./optics` shipped without type declarations.
+8. Forced colors: the circular Send had no boundary. Notice dismiss: 36 px hit area.
+
+Evidence: [`evidence/`](evidence/) (before/after captures, contrast report),
+[`perf/`](perf/) (benchmark JSON), [`engines/`](engines/).
+
+Visual baseline: all nine study stages at 1440 px and 390 px were compared
+against the previous renderer after the tile change; at most 0.23% of pixels
+differ, on sub-pixel shoulder samples. The studies suite is unchanged at 58.
+
+**Not established:** native iOS fidelity (no Mac or device; the Swift fixture is
+still uncompiled), Safari, any phone or real-device performance, any screen
+reader, Firefox backdrop diffusion (does not render in the headless build
+used), universal contrast compliance.
+
 ## v0.6.6 handoff audit
 
 - Separated keyboard press state from the geometry-cache key. Press/release
@@ -240,18 +281,12 @@ Current screenshots are under `/tmp/liquid-qa/`: `menu-final.png`, `menu-mid.png
 ## Reproduce
 
 ```sh
-npm run dev
-# In another terminal, use a scratch Chrome profile:
-google-chrome --headless=new --no-sandbox \
-  --user-data-dir=/tmp/liquid-check-profile \
-  --remote-debugging-port=9224 about:blank
-node tests/browser.mjs
-node tests/menu.browser.mjs
-node tests/material.browser.mjs
-# Open /tests/fixtures/backdrop-recovery.html for the isolated recovery assertions.
-npm test
-npm run check
-npm run build
+npm ci
+npm run verify          # check, typecheck, unit, build, package, active browser suites
+npm run test:legacy
+npm run test:engines
 ```
 
-Browser screenshots and run output are in `/tmp/liquid-qa/` for this session. The browser check writes `browser-results.json` there. The reusable package download contains library sources, declarations, and documentation; it does not contain the showcase, browser profiles, or Apple reference images.
+The launcher owns its server, ports and scratch browser profile; nothing needs
+to be started by hand. Results land in `test-results/`. Paths such as
+`/tmp/liquid-qa/` in the historical entries above refer to earlier sessions.

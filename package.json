@@ -1,6 +1,6 @@
 {
   "name": "@ankit/liquid-glass",
-  "version": "0.6.6",
+  "version": "0.7.0",
   "description": "Independent, framework-neutral liquid glass optics and interaction primitives for the web.",
   "type": "module",
   "exports": {
