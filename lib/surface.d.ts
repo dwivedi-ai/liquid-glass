@@ -109,7 +109,12 @@ export interface Surfaces {
 }
 export function createSurfaces(options?: {
   root?: Document | HTMLElement;
-  renderer?: 'auto' | 'css';
+  /**
+   * `'auto'` enables SVG backdrop displacement on Chromium only. `'css'` forces the
+   * diffusion-only path. `'refractive'` skips the engine check; use it only on an
+   * engine you have verified, because other engines parse the filter and render nothing.
+   */
+  renderer?: 'auto' | 'css' | 'refractive';
   materials?: Partial<Record<SurfaceKind, Partial<SurfaceMaterial>>>;
   /** Called on build and refresh() for surfaces without a pushed context. */
   sampleBackdrop?: SurfaceSampler;

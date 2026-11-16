@@ -42,7 +42,10 @@
   "files": [
     "lib",
     "README.md",
-    "docs"
+    "docs",
+    "!docs/evidence",
+    "!docs/engines",
+    "!docs/perf"
   ],
   "scripts": {
     "dev": "node server.mjs",
@@ -53,7 +56,9 @@
     "test:legacy": "node tests/run.mjs --legacy",
     "test:package": "node scripts/verify-package.mjs",
     "build": "node scripts/build.mjs",
-    "verify": "npm run check && npm run typecheck && npm test && npm run build && npm run test:package && npm run test:browser"
+    "verify": "npm run check && npm run typecheck && npm test && npm run build && npm run test:package && npm run test:browser",
+    "test:engines": "node tests/engines/matrix.mjs",
+    "bench": "node scripts/bench.mjs"
   },
   "engines": {
     "node": ">=20"

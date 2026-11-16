@@ -1,0 +1,144 @@
+/**
+ * Real-engine matrix: `node tests/engines/matrix.mjs [firefox] [webkit]`.
+ * Loads the studies, the lab fixture and the morph example in actual Firefox
+ * and actual WebKitGTK (a WebKit port, NOT Safari), checks function and
+ * fallback rendering, measures whether a forced SVG backdrop filter renders at
+ * all, and writes screenshots plus matrix.json to OUT_DIR (default test-results/engines).
+ * An engine that cannot launch is recorded as unavailable, never as a pass.
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { startServer } from '../../server.mjs';
+import { decode, compare, stats } from '../support/pixels.mjs';
+import { readFileSync } from 'node:fs';
+import { launchFirefox } from './firefox.mjs';
+import { launchWebKit } from './webkit.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const out = path.resolve(process.env.OUT_DIR || path.join(root, 'test-results/engines'));
+const ENGINES = { firefox: launchFirefox, webkit: launchWebKit };
+const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ENGINES);
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function run(slug, page, origin) {
+  const results = [], record = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail: String(detail) }); console.log(`  ${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); };
+  const shot = async name => { const file = path.join(out, `${slug}-${name}.png`); await page.screenshot(file); return decode(readFileSync(file)); };
+  const js = expression => page.evaluate(expression);
+
+  // 1. Capability: does a forced SVG backdrop filter render anything here?
+  await page.setViewport(800, 500);
+  const lab = `${origin}/tests/fixtures/surface-lab.html`;
+  await page.navigate(`${lab}?renderer=css`);
+  await js(`(window.lens=lab.add({label:'Sharp foreground'}),lab.settle(300))`);
+  // A plain element with only backdrop-filter: blur tells us whether this engine
+  // build renders backdrop blur at all, independent of the library's layers.
+  await js(`(()=>{const d=document.createElement('div');d.style.cssText='position:absolute;left:120px;top:330px;width:480px;height:120px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)';document.querySelector('#scene').append(d);return lab.settle(250)})()`);
+  const css = await shot('lab-css');
+  const backdrop = stats(css, { x: 20, y: 20, width: 60, height: 60 }), inside = stats(css, { x: 200, y: 150, width: 300, height: 30 });
+  const probe = stats(css, { x: 200, y: 360, width: 300, height: 40 });
+  const blurRenders = probe.range < backdrop.range * 0.8;
+  const cssFilter = await js(`getComputedStyle(lens.querySelector('.surface-base')).backdropFilter||getComputedStyle(lens.querySelector('.surface-base')).webkitBackdropFilter`);
+  record('capability: backdrop-filter blur on a plain element', true, blurRenders
+    ? `renders (stripe contrast range ${backdrop.range} → ${probe.range})`
+    : `DOES NOT RENDER in this build/mode (range stays ${probe.range}); glass here is tint and reflection only`);
+  record('CSS path: the surface declares diffusion and tints its backdrop', /blur/.test(cssFilter) && inside.range < backdrop.range, `computed "${cssFilter}", interior range ${inside.range} vs backdrop ${backdrop.range}`);
+  const supports = await js(`CSS.supports('backdrop-filter','url("#surface")')`);
+  await page.navigate(`${lab}?renderer=refractive`);
+  await js(`(window.lens=lab.add({label:'Sharp foreground'}),lab.settle(500))`);
+  const forced = await shot('lab-forced-svg-filter');
+  await js(`(lens.querySelector('.surface-warp').style.backdropFilter='none',lab.settle(200))`);
+  const forcedOff = await shot('lab-forced-svg-filter-off');
+  const shoulder = compare(forced, forcedOff, { x: 170, y: 101, width: 380, height: 8 });
+  const blank = compare(forced, css, { x: 180, y: 140, width: 320, height: 20 });
+  const renders = shoulder.changed > 0.12;
+  record('capability: CSS.supports() for an SVG backdrop filter', true, `returns ${supports}`);
+  record('capability: forced SVG backdrop filter', true, renders
+    ? `renders displacement (${Math.round(shoulder.changed * 100)}% of shoulder pixels change)`
+    : `renders NOTHING (${(shoulder.changed * 100).toFixed(1)}% of shoulder pixels change); interior differs from the CSS path by mean ${blank.mean.toFixed(2)}`);
+  record('forcing the unsupported path does not blank the control', blank.mean < 12, `interior mean delta vs CSS path ${blank.mean.toFixed(2)}`);
+  const auto = await (async () => { await page.navigate(lab); return js(`lab.surfaces.renderer`); })();
+  record('auto selects the CSS renderer on this engine', auto === 'css', auto);
+
+  // 2. Studies: nothing missing, nothing blank.
+  await page.setViewport(1200, 800);
+  await page.navigate(`${origin}/`); await wait(900);
+  record('nine studies initialize with the CSS renderer', await js(`!!window.liquidStudies && liquidStudies.surfaces.renderer==='css' && document.querySelectorAll('.study').length===9`));
+  const surfaces = await js(`(()=>{const all=[...document.querySelectorAll('.surface')].filter(el=>!el.closest('[hidden]'));const bad=all.filter(el=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(el),base=getComputedStyle(el.querySelector(':scope > .surface-optics > .surface-base'));return !r.width||!r.height||cs.visibility==='hidden'||cs.opacity==='0'||!/blur/.test(base.backdropFilter||base.webkitBackdropFilter||'')||!el.querySelector('canvas').width});return {total:all.length,bad:bad.map(el=>el.id||el.className)}})()`);
+  record('every glass surface is laid out, visible, diffused and has a reflection canvas', surfaces.total > 15 && !surfaces.bad.length, `${surfaces.total} surfaces${surfaces.bad.length ? `, failing: ${surfaces.bad.join(', ')}` : ''}`);
+  record('no SVG filters or ready flags leak into the CSS path', await js(`document.querySelectorAll('.surface-definitions filter').length===0 && !document.querySelector('[data-surface-ready]')`));
+  record('no horizontal overflow at 1200 px', await js(`document.documentElement.scrollWidth<=innerWidth`));
+  for (const [name, selector] of [['music', '.music-stage'], ['controls', '.controls-stage'], ['composer', '.blue-stage'], ['notifications', '.notifications-stage']]) {
+    await js(`document.querySelector('${selector}').scrollIntoView({behavior:'instant',block:'center'})`); await wait(350);
+    const image = await shot(`studies-${name}`);
+    // A blank or collapsed stage would be near-uniform.
+    record(`"${name}" stage renders content`, stats(image, { x: 200, y: 200, width: 800, height: 400 }).range > 60);
+  }
+  // 3. Function with real input.
+  await js(`document.querySelector('#rotation-control').scrollIntoView({behavior:'instant',block:'center'})`); await wait(200);
+  await page.click('#rotation-control');
+  record('pointer: a glass toggle changes state', await js(`document.querySelector('#rotation-control').getAttribute('aria-pressed')==='true'`));
+  await page.pointerDown('#bell-control'); await wait(150);
+  const held = await js(`document.querySelector('#bell-control').hasAttribute('data-surface-pressed')`);
+  await shot('studies-press-held');
+  await page.pointerUp(); await wait(150);
+  record('pointer: press lights the surface and release clears it', held && await js(`!document.querySelector('#bell-control').hasAttribute('data-surface-pressed')`));
+  await js(`document.querySelector('#focus-control').focus()`);
+  await page.key('Enter'); await wait(300);
+  const opened = await js(`document.querySelector('#study-dialog').open`);
+  await page.key('Escape'); await wait(300);
+  record('keyboard: Enter opens the native dialog and Escape closes it', opened && await js(`!document.querySelector('#study-dialog').open`));
+  await js(`document.querySelector('#blue-message').scrollIntoView({behavior:'instant',block:'center'})`); await wait(200);
+  await page.click('#blue-message');
+  record('text entry: focused composer has no outline or box shadow', await js(`getComputedStyle(document.querySelector('#blue-message')).outlineStyle==='none' && getComputedStyle(document.querySelector('#blue-form')).outlineStyle==='none' && getComputedStyle(document.querySelector('#blue-form')).boxShadow==='none'`));
+  await js(`document.querySelector('.composer-send').focus()`);
+  await page.keyDown(' '); await wait(200);
+  const keyHeld = await js(`document.querySelector('.composer-send').hasAttribute('data-surface-pressed') && !document.querySelector('#blue-form').hasAttribute('data-surface-pressed')`);
+  await page.keyUp(' '); await wait(200);
+  record('keyboard: Space lights only the circular Send, release clears it', keyHeld && await js(`!document.querySelector('.composer-send').hasAttribute('data-surface-pressed')`));
+  // 4. Narrow layout.
+  await page.setViewport(390, 800);
+  await page.navigate(`${origin}/`); await wait(900);
+  const narrow = await js(`({w:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth})`);
+  record('narrow layout has no horizontal overflow', narrow.overflow <= 0, `viewport ${narrow.w}px, overflow ${narrow.overflow}px`);
+  await js(`document.querySelector('.blue-stage').scrollIntoView({behavior:'instant',block:'center'})`); await wait(300);
+  await shot('studies-narrow-composer');
+  // 5. Morph menu.
+  await page.setViewport(760, 460);
+  await page.navigate(`${origin}/examples/morph.html?scene=stripes`); await wait(500);
+  await js(`document.querySelector('#morph .liquid-morph-trigger').focus()`);
+  await page.key('Enter'); await wait(120);
+  await shot('morph-opening');
+  await wait(700);
+  record('morph: Enter opens and focuses the first item', await js(`morph.state.progress===1 && document.activeElement.dataset.action==='duplicate'`));
+  await page.key('ArrowDown'); await shot('morph-open');
+  await page.key('Escape'); await wait(700);
+  record('morph: Escape closes, restores focus and geometry', await js(`morph.state.progress===0 && document.activeElement===document.querySelector('#morph .liquid-morph-trigger') && !document.querySelector('#morph .liquid-morph-shell').style.width`));
+  await page.click('#morph .liquid-morph-trigger'); await wait(120);
+  await page.click('#morph .liquid-morph-trigger'); await wait(900);
+  record('morph: a second click mid-flight reverses to closed', await js(`morph.state.progress===0 && !morph.state.open`));
+  return { supportsParse: supports, forcedSvgFilterRenders: renders, backdropBlurRenders: blurRenders, results };
+}
+
+await mkdir(out, { recursive: true });
+const server = await startServer({ root, port: 0 });
+const matrix = { date: new Date().toISOString(), note: 'WebKitGTK is a Linux WebKit port. It is not Safari and not iOS; no Apple device or Safari build was tested.', engines: {} };
+let failed = false;
+for (const slug of wanted) {
+  console.log(`${slug}:`);
+  let page;
+  try { page = await ENGINES[slug]({ width: 1200, height: 800 }); }
+  catch (error) { console.log(`  UNAVAILABLE: ${error.message}`); matrix.engines[slug] = { status: 'unavailable', reason: error.message }; continue; }
+  try {
+    const outcome = await run(slug, page, server.origin);
+    const failures = outcome.results.filter(result => !result.ok);
+    matrix.engines[slug] = { status: failures.length ? 'failures' : 'pass', name: page.name, version: page.version, userAgent: page.userAgent, headless: page.headless, ...outcome };
+    console.log(`  ${outcome.results.length - failures.length}/${outcome.results.length} checks passed on ${page.version}`);
+    failed ||= failures.length > 0;
+  } catch (error) {
+    console.log(`  ERROR: ${error.stack || error.message}`); matrix.engines[slug] = { status: 'error', reason: error.message }; failed = true;
+  } finally { await page.close(); }
+}
+await server.close();
+await writeFile(path.join(out, 'matrix.json'), JSON.stringify(matrix, null, 1) + '\n');
+process.exitCode = failed ? 1 : 0;
