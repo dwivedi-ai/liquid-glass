@@ -6,7 +6,9 @@
  *   node tests/run.mjs --legacy        # legacy createGlass suites, reported separately
  *   node tests/run.mjs --all           # both groups
  *   node tests/run.mjs studies chat    # named suites only
- *   node tests/run.mjs --dist          # serve the static export instead of the sources
+ *   node tests/run.mjs --dist studies  # serve dist/ instead of the sources. The export has no
+ *                                      # tests/fixtures, so the studies suite passes its 56 page
+ *                                      # checks and then stops at its two fixture pixel checks.
  *
  * Logs and screenshots go to QA_DIR (default ./test-results). A failed suite
  * leaves `FAILED-<suite>.png` there. Retired suites are listed as retired; they
