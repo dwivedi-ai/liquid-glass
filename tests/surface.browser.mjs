@@ -109,6 +109,17 @@ await suite('surface', async ({ page, origin, check, pass, shot }) => {
   const fading = await page.evaluate(`({opacity:+getComputedStyle(lens.querySelector('.surface-touch')).opacity,reach:reach()})`);
   await page.pause(600);
   await check(fading.opacity > 0.05 && fading.opacity < 1 && fading.reach === 190 && await page.evaluate(`getComputedStyle(lens.querySelector('.surface-touch')).opacity==='0' && reach()===16`), `release fades the light in place (opacity ${fading.opacity.toFixed(2)} at full reach after 120 ms), then resets it`);
+  for (const [feature, value] of [['prefers-reduced-transparency', 'reduce'], ['prefers-contrast', 'more']]) {
+    await page.media({ [feature]: value });
+    await page.mouse('mousePressed', 300, 104);
+    await page.pause(120);
+    await check(`(() => {
+      const tint = getComputedStyle(lens.querySelector('.surface-tint'));
+      return lens.hasAttribute('data-surface-pressed') && tint.clipPath === 'none'
+        && tint.backgroundImage === 'none' && tint.backgroundColor.startsWith('rgb(');
+    })()`, `${feature} keeps the entire rim opaque during a press`);
+    await page.mouse('mouseReleased', 300, 104);
+  }
   // The preference change itself clears any interaction; let that land before pressing.
   await page.media({ 'prefers-reduced-motion': 'reduce' }); await page.pause(200);
   await page.mouse('mousePressed', 180, 140); await page.pause(60);
