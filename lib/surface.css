@@ -10,16 +10,19 @@
 }
 .surface > :not(.surface-optics) { position: relative; z-index: 1; }
 .surface-optics { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.surface-optics > * { position: absolute; inset: 0; border-radius: inherit; }
+.surface-optics > * { position: absolute; inset: 0; border-radius: inherit; clip-path: var(--surface-clip, none); }
 .surface-base { backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); -webkit-backdrop-filter: blur(var(--surface-blur, 2px)) saturate(1.16); }
 .surface-warp { opacity: 0; transition: opacity 140ms; }
-[data-surface-ready] > .surface-optics > .surface-warp { backdrop-filter: var(--surface-filter); opacity: 1; }
+:where([data-surface-renderer='refractive'])[data-surface-ready] > .surface-optics > .surface-warp { backdrop-filter: var(--surface-filter); opacity: 1; }
 /* Mirror renderer: the declared backdrop is copied into the surface and displaced
    with an element filter, for engines whose backdrop filter cannot refract. */
 .surface-mirror-clip { position: absolute; inset: calc(-1 * var(--surface-mirror-pad, 60px)); border-radius: 0; overflow: hidden; filter: blur(var(--surface-blur, 2px)) saturate(1.16); }
 .surface-mirror-layer { position: absolute; }
 [data-surface-renderer='mirror'][data-surface-ready] > .surface-optics > .surface-mirror { filter: var(--surface-filter); }
 [data-surface-renderer='mirror'] > .surface-optics > :is(.surface-base, .surface-warp) { display: none; }
+.surface-optics > .surface-local { width: 100%; height: 100%; visibility: hidden; }
+[data-surface-renderer='svg'][data-surface-ready] > .surface-optics > .surface-local { visibility: visible; }
+[data-surface-renderer='svg'][data-surface-ready] > .surface-optics > .surface-base { display: none; }
 .surface-tint { background: linear-gradient(145deg, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + var(--surface-tint-lift, .14))), rgb(var(--surface-fill) / var(--surface-tint, .2)) 48%, rgb(var(--surface-fill) / calc(var(--surface-tint, .2) + .04))); }
 .surface-reflection { width: 100%; height: 100%; opacity: var(--surface-reflection-opacity, 1); }
 /* Contact light: starts at the point of contact and spreads through the surface
@@ -46,7 +49,7 @@
   .surface > .surface-optics > .surface-base,
   .surface > .surface-optics > .surface-warp { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .surface .surface-tint { background: rgb(var(--surface-fill)); }
-  .surface > .surface-optics > .surface-mirror { display: none; }
+  .surface > .surface-optics > :is(.surface-mirror, .surface-local) { display: none; }
 }
 @media (prefers-contrast: more) {
   .surface { outline: 1px solid currentColor; }

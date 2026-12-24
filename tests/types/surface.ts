@@ -10,6 +10,7 @@ const surfaces: Surfaces = createSurfaces({
   materials: { control: { tint: 0.2, lighting: { edgeColor: [10, 20, 30] } } },
 });
 const renderer: 'refractive' | 'css' = surfaces.renderer;
+createSurfaces({ renderer: 'svg', backdrop: '.scene' }).destroy();
 const button = document.createElement('button');
 const handle: SurfaceHandle = surfaces.mount(button, { kind: 'lens', appearance: 'dark' });
 handle.configure({ material: { lighting: { highlightStrength: 1.4 } } });

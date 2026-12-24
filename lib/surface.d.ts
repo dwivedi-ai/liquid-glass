@@ -33,7 +33,8 @@ export interface SurfaceOptions {
    * The element whose rendering is behind this surface, or a selector for it
    * (nearest matching ancestor first, then the manager root). Used only by the
    * mirror renderer. An ancestor contributes its own CSS background layers; any
-   * other element is mirrored live and requires Gecko's element image.
+   * other element is mirrored live and requires Gecko's element image. In Gecko,
+   * data-surface-overlay="element-id" adds a live sibling layer over the backdrop.
    * Equivalent markup: `data-surface-backdrop="<selector>"` on the surface, or
    * `data-surface-backdrop-root` on the ancestor.
    */
@@ -113,10 +114,11 @@ export interface Surfaces {
   unmount(element: HTMLElement): void;
   scan(): void;
   refresh(): void;
+  /** Base path for surfaces without a declared backdrop. */
   readonly renderer: 'refractive' | 'css';
   /**
    * True when surfaces with a declared backdrop are refracted by mirroring it
-   * (automatic in Gecko, or forced with `renderer: 'mirror'`). Each surface
+   * (automatic in Gecko and WebKit for supported sources). Each surface
    * reports its own path in `data-surface-renderer`.
    */
   readonly mirror: boolean;
@@ -128,8 +130,9 @@ export function createSurfaces(options?: {
    * `'auto'` enables SVG backdrop displacement on Chromium only. `'css'` forces the
    * diffusion-only path. `'refractive'` skips the engine check; use it only on an
    * engine you have verified, because other engines parse the filter and render nothing.
+   * 'mirror' uses an HTML copy, 'svg' a local SVG for declared ancestor backgrounds.
    */
-  renderer?: 'auto' | 'css' | 'refractive' | 'mirror';
+  renderer?: 'auto' | 'css' | 'refractive' | 'mirror' | 'svg';
   materials?: Partial<Record<SurfaceKind, Partial<SurfaceMaterial>>>;
   /** Called on build and refresh() for surfaces without a pushed context. */
   sampleBackdrop?: SurfaceSampler;

@@ -86,20 +86,34 @@ await suite('surface', async ({ page, origin, check, pass, shot }) => {
   await page.evaluate(`lens.style.left='420px';lens.style.width='300px';lab.settle(300)`);
   await check(`(()=>{const a=lens.querySelector('.surface-mirror-layer').getBoundingClientRect(),b=document.querySelector('#scene').getBoundingClientRect();return Math.abs(a.left-b.left)<=0.5&&Math.abs(a.top-b.top)<=0.5})()`, 'mirror renderer: the copy stays registered after the surface moves and resizes');
   await check(`(()=>{lens.handle.destroy?.();lab.surfaces.unmount(lens);return !lens.querySelector('.surface-mirror')&&!lens.classList.contains('surface')})()`, 'mirror renderer: unmount removes the mirrored layers');
+  await page.navigate(`${origin}/tests/fixtures/surface-lab.html?renderer=svg`, 500);
+  await page.evaluate(`window.lens=lab.add({options:{backdrop:'#scene'}});lab.settle(400)`);
+  await check(`lens.dataset.surfaceRenderer==='svg' && lens.hasAttribute('data-surface-ready')
+    && !!lens.querySelector('.surface-local foreignObject') && !!lens.querySelector('.surface-local feDisplacementMap')
+    && getComputedStyle(lens.querySelector('.surface-warp')).backdropFilter==='none'`, 'local SVG owns the source and filter without double displacement');
+  await page.evaluate(`lens.handle.setContext({luminance:0.9,density:1});lens.style.left='160px';lens.handle.refresh()`);
+  await check(`+lens.querySelector('feGaussianBlur').getAttribute('stdDeviation')===lens.handle.context.blur
+    && +lens.querySelector('foreignObject').getAttribute('x')===-160`, 'local SVG tracks context and surface position');
   // Contact light: it starts at the point of contact, spreads while held, and fades on release.
   await page.navigate(`${origin}/tests/fixtures/surface-lab.html?scene=stripes`, 500);
   await page.evaluate(`window.lens=lab.add({x:100,y:100,width:400,height:160});lab.settle(300)`);
   await page.evaluate(`window.reach=()=>parseFloat(getComputedStyle(lens.querySelector('.surface-touch')).getPropertyValue('--surface-touch-reach'));window.samples=[];window.sampling=true;(function tick(){if(!sampling)return;samples.push(reach());requestAnimationFrame(tick)})()`);
   await page.mouse('mouseMoved', 180, 140); await page.mouse('mousePressed', 180, 140); await page.pause(900);
+  await check(`getComputedStyle(lens.querySelector('.surface-tint')).clipPath.startsWith('polygon')
+    && !!document.querySelector('feMergeNode[in="pressure"]')`, 'a press flexes the optical planes and attenuates local displacement');
   const held = await page.evaluate(`(()=>{sampling=false;const moving=samples.filter(v=>v>16.5&&v<189.5);return {start:samples[0],end:reach(),moving:moving.length,rising:samples.every((v,i)=>i===0||v>=samples[i-1]-0.01),x:lens.style.getPropertyValue('--surface-x'),y:lens.style.getPropertyValue('--surface-y'),opacity:getComputedStyle(lens.querySelector('.surface-touch')).opacity}})()`);
   await check(held.start < 60 && held.end === 190 && held.moving >= 6 && held.rising && held.x === '20%' && held.y === '25%' && held.opacity === '1', `contact light spreads from the contact point (${held.x}, ${held.y}): reach ${held.start.toFixed(0)}% to ${held.end}% over ${held.moving} animated frames`);
   await page.mouse('mouseReleased', 180, 140); await page.pause(120);
+  await check(`getComputedStyle(lens.querySelector('.surface-tint')).clipPath==='none'
+    && !document.querySelector('feImage[result="pressure"]')`, 'release restores geometry and the original map');
   const fading = await page.evaluate(`({opacity:+getComputedStyle(lens.querySelector('.surface-touch')).opacity,reach:reach()})`);
   await page.pause(600);
   await check(fading.opacity > 0.05 && fading.opacity < 1 && fading.reach === 190 && await page.evaluate(`getComputedStyle(lens.querySelector('.surface-touch')).opacity==='0' && reach()===16`), `release fades the light in place (opacity ${fading.opacity.toFixed(2)} at full reach after 120 ms), then resets it`);
   // The preference change itself clears any interaction; let that land before pressing.
   await page.media({ 'prefers-reduced-motion': 'reduce' }); await page.pause(200);
   await page.mouse('mousePressed', 180, 140); await page.pause(60);
+  await check(`getComputedStyle(lens.querySelector('.surface-tint')).clipPath==='none'
+    && !document.querySelector('feImage[result="pressure"]')`, 'reduced motion skips deformation');
   await check(`reach()===190 && getComputedStyle(lens.querySelector('.surface-touch')).transitionDuration==='0s'`, 'reduced motion: the contact light appears without animation');
   await page.mouse('mouseReleased', 180, 140); await page.media();
   // --- end of checks ---
