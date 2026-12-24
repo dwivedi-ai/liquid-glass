@@ -49,6 +49,55 @@ const surfaces = createSurfaces({
   // Everything floats over the fixed wallpaper; naming it lets Firefox refract.
   backdrop: '.wallpaper',
 });
+const composer = $('#composer');
+const composerSurface = surfaces.mount(composer);
+const conversation = $('#conversation-scroll');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let textBlocks = [], density = 0, densityFrame = 0, lastFrame = 0;
+
+// Message blocks are stacked in document order. Find the first overlapping
+// block without measuring the entire history or waiting for observer delivery.
+function measureText() {
+  const box = composer.getBoundingClientRect();
+  let start = 0, end = textBlocks.length;
+  while (start < end) {
+    const mid = Math.floor((start + end) / 2);
+    if (textBlocks[mid].getBoundingClientRect().bottom <= box.top) start = mid + 1;
+    else end = mid;
+  }
+  let area = 0;
+  for (let i = start; i < textBlocks.length; i++) {
+    const rect = textBlocks[i].getBoundingClientRect();
+    if (rect.top >= box.bottom) break;
+    const width = Math.max(0, Math.min(rect.right, box.right) - Math.max(rect.left, box.left));
+    const height = Math.max(0, Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top));
+    area += width * height;
+  }
+  return Math.min(1, area / Math.max(1, box.width * box.height));
+}
+function queueMeasurement() {
+  if (!densityFrame) {
+    lastFrame = performance.now();
+    densityFrame = requestAnimationFrame(adaptComposer);
+  }
+}
+function adaptComposer(now) {
+  densityFrame = 0;
+  const target = measureText();
+  const elapsed = Math.max(0, now - lastFrame);
+  density = target + (density - target) * Math.exp(-elapsed / 55);
+  if (reducedMotion.matches || Math.abs(target - density) < 0.01) density = target;
+  else {
+    lastFrame = now;
+    densityFrame = requestAnimationFrame(adaptComposer);
+  }
+  composer.style.setProperty('--text-density', density);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  composerSurface.setContext(density ? { luminance: dark ? 0.1 : 0.9, density } : null);
+}
+const composerLayout = new ResizeObserver(queueMeasurement);
+for (const el of [composer, conversation, $('#messages')]) composerLayout.observe(el);
+conversation.addEventListener('scroll', queueMeasurement, { passive: true });
 const storageKey = 'liquid-chat-v1';
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* A disabled store still permits a session. */ }
@@ -90,6 +139,9 @@ function applyTheme() {
   const dark = themePreference === 'dark' || (themePreference === 'system' && systemTheme.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.wallpaper = wallpaper;
+  composerSurface.configure({ material: { tint: dark ? 0.14 : 0.035 } });
+  surfaces.refresh();
+  queueMeasurement();
   $('#appearance-button').innerHTML = icon(dark ? 'moon' : 'sun');
   document.querySelector('meta[name="theme-color"]').content = dark ? '#1c222c' : '#eff2f5';
 }
@@ -116,6 +168,8 @@ function renderMessages() {
   $('#messages').hidden = !hasMessages;
   $('#welcome').hidden = hasMessages;
   $('#messages').innerHTML = sessionMessages.map((message, i) => `<article class="message ${message.role}" aria-label="${message.role === 'user' ? 'You' : 'Sample assistant reply'}">${message.role === 'assistant' ? `<div class="reply-heading">${icon('mark')} ChatGPT <small>Sample reply</small></div>${prose(message.text)}<div class="message-actions"><button class="icon-button" data-copy="${i}" aria-label="Copy reply">${icon('copy')}</button><button class="icon-button" data-like="${i}" aria-label="Mark reply as helpful" aria-pressed="${message.liked || false}">${icon('like')}</button><button class="icon-button" data-retry="${i}" aria-label="Replay sample reply">${icon('refresh')}</button></div>` : `<p>${escape(message.text)}</p>`}</article>`).join('');
+  textBlocks = $('#messages').querySelectorAll('p, h2, li, .reply-heading, .message-actions');
+  queueMeasurement();
   renderHistory();
   updateInput();
 }
@@ -374,5 +428,10 @@ if (matchMedia('(max-width: 760px)').matches) $('#sidebar').inert = true;
 renderHistory(); updateInput();
 window.liquidChat = { surfaces, get state() { return { model, temporary, currentId, count:chats.length }; } };
 window.addEventListener('pagehide', event => {
-  if (!event.persisted) { clearTimeout(timer); surfaces.destroy(); }
+  if (event.persisted) return;
+  clearTimeout(timer);
+  cancelAnimationFrame(densityFrame);
+  conversation.removeEventListener('scroll', queueMeasurement);
+  composerLayout.disconnect();
+  surfaces.destroy();
 });
