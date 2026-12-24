@@ -3,6 +3,16 @@
 Notable changes to `@ankit/liquid-glass`. Versions before 0.8.0 were distributed
 only as local tarballs; nothing has been published to a registry.
 
+## Unreleased
+
+- WebKit uses a surface-local SVG to refract declared ancestor CSS backgrounds.
+  The browser guide covers the Linux WebKit measurements and Safari testing gap.
+- Firefox can layer a live feed over the mirrored wallpaper with
+  `data-surface-overlay`. The chat composer adapts tint, blur and shadow to
+  message overlap on all renderer paths.
+- Pressing a rounded surface flexes the nearby rim and softens its displacement.
+  Reduced motion keeps the static contact light.
+
 ## 0.8.0
 
 ### Added

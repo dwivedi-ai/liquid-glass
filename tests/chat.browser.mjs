@@ -72,6 +72,20 @@ try {
   await key('Escape');
   check(await evaluate('!document.querySelector("#search-dialog").open'),'Escape dismisses search even when its field contains text');
   await click('[data-chat="seed-0"]');await pause(350);await shot('conversation');
+  const protection = () => evaluate(`(()=>{
+    const style = getComputedStyle(document.querySelector('#composer'));
+    return [parseFloat(style.getPropertyValue('--surface-tint')),parseFloat(style.getPropertyValue('--surface-blur'))];
+  })()`);
+  await evaluate(`document.querySelector('#messages p').textContent='Scrolling text. '.repeat(350);
+    window.feed=document.querySelector('#conversation-scroll');
+    feed.scrollTo({top:feed.scrollHeight-320-feed.clientHeight,behavior:'instant'})`);
+  await pause(750);
+  const busy = await protection();
+  await evaluate(`feed.scrollTo({top:feed.scrollHeight,behavior:'instant'})`);
+  await pause(750);
+  const clear = await protection();
+  check(busy[0]>clear[0]+0.05 && busy[1]>clear[1]+1 && clear[1]===0.65,
+    'composer increases tint and blur over messages and clears over the bottom margin');
   await click('#temporary-button');
   await evaluate('document.querySelector("#prompt").value="Temporary decision";document.querySelector("#prompt").dispatchEvent(new Event("input"))');
   await click('#send-button');await pause(650);

@@ -64,10 +64,10 @@ All entry points ship TypeScript declarations.
 | --- | --- |
 | Chromium | Live refraction of whatever is behind the surface |
 | Firefox | Refraction for surfaces with a declared backdrop (mirror renderer); otherwise tint, diffusion and rim light |
-| Safari, other WebKit | Tint, diffusion and rim light. Safari itself is untested |
+| WebKit | Local SVG refraction for declared ancestor CSS backgrounds. Other content uses the CSS fallback. Safari itself is untested |
 
 Declaring a backdrop (`data-surface-backdrop-root` on the ancestor whose
-background sits behind the glass) is what lets Firefox refract. Details,
+background sits behind the glass) enables refraction in Firefox and WebKit. Details,
 measurements and limits: [browser support](docs/guide/browser-support.md).
 
 Reduced motion, reduced transparency, increased contrast and forced colors are
@@ -116,8 +116,8 @@ installed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Known limits
 
 - Native iOS fidelity, Safari, real phones and screen readers are unmeasured.
-- The mirror renderer copies an ancestor's CSS background only, and is
-  automatic in Firefox alone.
+- Ancestor copies include only CSS backgrounds. Firefox also supports a live
+  element and one optional scrolling overlay.
 - Press and release motion follows Apple's described behaviour qualitatively;
   no device timings were measured.
 

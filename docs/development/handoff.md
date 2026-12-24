@@ -5,6 +5,14 @@ reusable material and interaction library, with the nine studies at `/site/` as
 its examples. The chat concept is at `/site/chat/`. Improve the existing work in small,
 visually verified steps; the studies are the current design baseline.
 
+## Unreleased
+
+WebKit can refract declared ancestor CSS backgrounds. Firefox also supports
+a live scrolling overlay. The chat composer adapts to message overlap, and
+presses deform the optical edge locally. See the [browser guide](../guide/browser-support.md)
+and [before and after captures](../evidence/adaptive-surfaces.png).
+Direct Safari testing, native calibration and neighbour merging remain open.
+
 ## Status after v0.8.0 (17 November 2026)
 
 Since 0.7.0: Firefox refracts surfaces with a declared backdrop (mirror
