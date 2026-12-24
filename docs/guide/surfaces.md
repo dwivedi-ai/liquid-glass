@@ -148,8 +148,10 @@ audio keep their semantics. Each controller exposes `destroy()`. See the
 - Reduced transparency removes backdrop filtering and makes the fill opaque.
   Increased contrast adds an edge; forced colors removes optical decorations.
   Reduced motion stops pointer lighting and app entrance/press motion.
-- Full SVG backdrop refraction is verified in Chromium. Safari/Firefox use CSS
-  blur/tint/reflection, which is a fallback, not equivalent iPhone rendering.
+- Chromium refracts the live backdrop. Firefox and WebKit can refract
+  [declared backgrounds](browser-support.md). Safari remains untested.
+- A press moves the nearby optical edge and highlight inward and weakens
+  local refraction. The original element keeps its layout and hit area.
 - Live DOM is sampled by browser backdrop filters. JavaScript does not read
   arbitrary page pixels. The host supplies appearance and content context;
   automatic luminance adaptation is not implemented in this experimental API.

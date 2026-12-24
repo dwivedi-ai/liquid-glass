@@ -1,4 +1,63 @@
-# Engine matrix
+# Browser support
+
+## Current renderer selection
+
+`surfaces.renderer` reports the base path for undeclared surfaces. In automatic
+mode Chromium uses live refraction. Gecko and WebKit start with CSS and report
+`surfaces.mirror === true`. Inspect each surface's `data-surface-renderer` for
+the enhanced path (`refractive`, `mirror` or `svg`) and `data-surface-ready`
+for filter readiness.
+
+WebKit puts a declared ancestor's CSS background in a local SVG
+`foreignObject`. Blur and displacement share the surface's coordinates.
+Use `renderer: 'svg'` to exercise this path explicitly. A non-ancestor source
+or an overlay needs live content, so WebKit uses CSS there. The host can
+force `renderer: 'css'` across all surfaces.
+
+In Firefox, a surface can name one additional live element by ID. Keep the
+overlay outside the surface and its ancestors to avoid capturing the glass
+itself. Both sources must exist when the surface mounts.
+
+```html
+<div id="wallpaper"></div>
+<div id="feed">…</div>
+<form data-surface="composer" data-surface-backdrop="#wallpaper"
+      data-surface-overlay="feed">…</form>
+```
+
+The chat uses the scrollport as the overlay. It estimates density from the
+area of message blocks behind the composer and supplies theme-based luminance
+to `setContext()`. This adapts blur and tint even on the CSS path.
+
+### Rendering checks on Linux
+
+The [before and after captures](../evidence/adaptive-surfaces.png) show the
+WebKit stripe fixture, the Firefox composer over a scrolling reply and a
+Chrome press near the top edge. In the engine matrix run through Playwright,
+setting displacement to zero changed 30% of shoulder pixels and 0% of centre
+pixels in both Firefox 142 and WebKit 26.0. This isolates refraction from blur.
+Plain CSS backdrop blur was unavailable in these two headless builds.
+Safari on macOS and iOS remains untested.
+
+Against the 0.8.0 checkout at 1200 × 820 with transitions and animations
+disabled, each of the 22 resting study surfaces matched pixel for pixel in
+Chrome 156 and Firefox 142. In WebKit, the following percentages of pixels
+inside each surface's bounding box changed by more than 15 red-channel levels.
+These measure the scope of a visual change, including diffusion.
+
+| Study | WebKit change by surface |
+| --- | --- |
+| Music | Player 10.55% |
+| Navigation | Form 17.69%, close 4.32% |
+| Controls | Rotation 42.09%, mirror 16.85%, focus 21.85%, bell 24.66%, layout 29.30% |
+| Notifications | Clear 2.81%, cards 1.79%, 1.78%, 2.02%, 2.37%, filters 4.02%, settings 3.75% |
+| Note | Send 4.61% |
+| Composer | Form 1.73%, send 69.27% |
+| Photo | Compare 0%, editor 1.24% (both use CSS) |
+| Timer | Timer 0% |
+| Map | Route card 0% (CSS) |
+
+## Historical base renderer matrix
 
 Recorded 17 November 2026 on Fedora Linux (x86-64). Reproduce with
 `npm run test:browser` (Chrome) and `npm run test:engines` (Firefox, WebKitGTK).
@@ -91,13 +150,9 @@ Limits, all by construction rather than tuning:
 - `background-attachment: fixed` and a non-default `background-origin` on the
   backdrop are not reproduced.
 - Surfaces without a declared backdrop keep the CSS path, as before.
-- One backdrop per surface. The chat app names its fixed wallpaper
-  (`engines/firefox-chat-composer-mirror.png`); content that scrolls between
-  the wallpaper and a surface is not in the copy.
-- **WebKitGTK 2.54 draws the filtered copy wrongly**
-  (`engines/webkit-lab-mirror-not-selected.png`, captured with the renderer
-  forced), so automatic selection is limited to Gecko. Safari is untested.
-  `renderer: 'mirror'` forces the path for a host that has tested its engine.
+- The HTML mirror misaligned the filter in WebKitGTK 2.54
+  (`engines/webkit-lab-mirror-not-selected.png`). Only Gecko selects that
+  path automatically. `renderer: 'mirror'` forces the HTML path.
 
 ## Differences and open problems
 
