@@ -3,6 +3,8 @@
 Refractive glass surfaces for the web: framework-neutral, no runtime
 dependencies, plain ES modules and CSS.
 
+![Blue and silver bands bend around the glass music player while the album art and playback controls stay sharp.](docs/showcase/media-player.webp)
+
 A surface bends the content behind it at its shoulder, keeps its centre clear,
 carries a directional rim highlight, and keeps its foreground sharp. Native
 controls stay native: the library adds optics to your own semantic HTML.
@@ -44,6 +46,16 @@ Presets: `control`, `composer`, `sidebar`, `panel`, `media`, `ink`, `lens`,
 `notice`. Every material value can be overridden per surface. The
 [surfaces guide](docs/guide/surfaces.md) is the full contract: geometry,
 validation, ownership, lifecycle and backdrop context.
+
+### Two presets on the same photo
+
+<p>
+  <img src="docs/showcase/lens-controls.webp" width="49%" alt="The lens preset bends red leaves around four circular buttons and a pill-shaped Focus control.">
+  <img src="docs/showcase/ink-editor.webp" width="49%" alt="The ink preset softens the leaves behind the photo editor’s filter options and brightness slider.">
+</p>
+
+The `lens` preset keeps the leaves visible through each control. The `ink`
+preset diffuses the same photo so the editor’s labels stand out.
 
 ## Entry points
 
